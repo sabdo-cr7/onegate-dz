@@ -1,5 +1,6 @@
 import {
   OneGateError,
+  fetchWithTimeout,
   verifyHmacSha256,
   type CreatePaymentInput,
   type OneGateAdapter,
@@ -17,6 +18,8 @@ export interface ChargilyAdapterOptions {
   apiKey: string;
   /** Defaults to `"sandbox"` (`https://pay.chargily.net/test/api/v2`). */
   mode?: PaymentMode;
+  /** Optional request timeout in milliseconds (defaults to `15000`). */
+  timeoutMs?: number;
   /** Optional custom fetch implementation (useful for testing or custom runtimes). */
   fetchFn?: typeof fetch;
 }
@@ -101,9 +104,10 @@ export function chargilyAdapter(options: ChargilyAdapterOptions): OneGateAdapter
   const fetchImpl = options.fetchFn ?? fetch;
 
   async function request<T>(path: string, init: RequestInit): Promise<T> {
-    let response: Response;
-    try {
-      response = await fetchImpl(`${baseUrl}${path}`, {
+    const response = await fetchWithTimeout(
+      fetchImpl,
+      `${baseUrl}${path}`,
+      {
         ...init,
         headers: {
           Authorization: `Bearer ${options.apiKey}`,
@@ -111,15 +115,10 @@ export function chargilyAdapter(options: ChargilyAdapterOptions): OneGateAdapter
           Accept: "application/json",
           ...(init.headers || {}),
         },
-      });
-    } catch (err) {
-      throw new OneGateError("Unable to reach Chargily Pay API.", {
-        code: "PROVIDER_UNAVAILABLE",
-        provider: "chargily",
-        retryable: true,
-        cause: err,
-      });
-    }
+      },
+      "chargily",
+      options.timeoutMs
+    );
 
     const text = await response.text();
     let json: unknown = null;

@@ -1,5 +1,6 @@
 import {
   OneGateError,
+  fetchWithTimeout,
   verifyHmacSha256,
   type CreatePaymentInput,
   type OneGateAdapter,
@@ -16,6 +17,8 @@ export interface MockAdapterOptions {
   baseUrl?: string;
   /** Webhook secret configured on the mock server (defaults to `"onegate_mock_secret"`). */
   webhookSecret?: string;
+  /** Optional request timeout in milliseconds (defaults to `15000`). */
+  timeoutMs?: number;
   /** Optional custom fetch implementation. */
   fetchFn?: typeof fetch;
 }
@@ -40,24 +43,20 @@ export function mockAdapter(options: MockAdapterOptions = {}): OneGateAdapter {
   const fetchImpl = options.fetchFn ?? fetch;
 
   async function request<T>(path: string, init: RequestInit): Promise<T> {
-    let response: Response;
-    try {
-      response = await fetchImpl(`${baseUrl}${path}`, {
+    const response = await fetchWithTimeout(
+      fetchImpl,
+      `${baseUrl}${path}`,
+      {
         ...init,
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
           ...(init.headers || {}),
         },
-      });
-    } catch (err) {
-      throw new OneGateError("Unable to reach local OneGate mock server.", {
-        code: "PROVIDER_UNAVAILABLE",
-        provider: "mock",
-        retryable: true,
-        cause: err,
-      });
-    }
+      },
+      "mock",
+      options.timeoutMs
+    );
 
     const json = (await response.json().catch(() => null)) as
       | (T & { message?: string })

@@ -1,5 +1,6 @@
 import {
   OneGateError,
+  fetchWithTimeout,
   type CreatePaymentInput,
   type OneGateAdapter,
   type PaymentSession,
@@ -16,6 +17,8 @@ export interface OcpayAdapterOptions {
   successMessage?: string;
   /** Optional custom base URL (defaults to `https://api.oneclickdz.com/v3/ocpay`). */
   baseUrl?: string;
+  /** Optional request timeout in milliseconds (defaults to `15000`). */
+  timeoutMs?: number;
   /** Optional custom fetch implementation (useful for testing or custom runtimes). */
   fetchFn?: typeof fetch;
 }
@@ -88,9 +91,10 @@ export function ocpayAdapter(options: OcpayAdapterOptions): OneGateAdapter {
   const fetchImpl = options.fetchFn ?? fetch;
 
   async function request<T>(path: string, init: RequestInit): Promise<T> {
-    let response: Response;
-    try {
-      response = await fetchImpl(`${baseUrl}${path}`, {
+    const response = await fetchWithTimeout(
+      fetchImpl,
+      `${baseUrl}${path}`,
+      {
         ...init,
         headers: {
           "X-Access-Token": options.apiKey,
@@ -98,15 +102,10 @@ export function ocpayAdapter(options: OcpayAdapterOptions): OneGateAdapter {
           Accept: "application/json",
           ...(init.headers || {}),
         },
-      });
-    } catch (err) {
-      throw new OneGateError("Unable to reach OneClickDZ OCPay API.", {
-        code: "PROVIDER_UNAVAILABLE",
-        provider: "ocpay",
-        retryable: true,
-        cause: err,
-      });
-    }
+      },
+      "ocpay",
+      options.timeoutMs
+    );
 
     const text = await response.text();
     let json: OcpayApiWrapper<T> | null = null;

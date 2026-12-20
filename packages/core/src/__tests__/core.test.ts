@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   OneGateError,
   createOneGate,
+  fetchWithTimeout,
   verifyHmacSha256,
   type OneGateAdapter,
 } from "../index";
@@ -135,5 +136,24 @@ describe("@onegate-dz/core", () => {
     expect(verifyHmacSha256(body, `sha256=${sig}`, secret)).toBe(true);
     expect(verifyHmacSha256(body, "invalid_signature", secret)).toBe(false);
     expect(verifyHmacSha256(body, sig, "")).toBe(false);
+  });
+
+  it("aborts hung gateway requests with retryable PROVIDER_UNAVAILABLE on timeout", async () => {
+    const hangingFetch: typeof fetch = (_url, init) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => {
+          const err = new Error("Aborted");
+          err.name = "AbortError";
+          reject(err);
+        });
+      });
+
+    await expect(
+      fetchWithTimeout(hangingFetch, "https://example.test", {}, "chargily", 25)
+    ).rejects.toMatchObject({
+      code: "PROVIDER_UNAVAILABLE",
+      provider: "chargily",
+      retryable: true,
+    });
   });
 });

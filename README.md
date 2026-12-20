@@ -3,6 +3,7 @@
 > **One unified, type-safe, zero-dependency payment SDK & local sandbox for Algeria.**  
 > Accept **CIB** and **Edahabia** payments across **Chargily, OCPay (OneClickDZ), Slick-Pay, SofizPay, SATIM, and Guiddini** through a single clean API — with automatic failover and a local mock server for testing in any language.
 
+[![OneGate DZ CI](https://github.com/sabdo-cr7/onegate-dz/actions/workflows/ci.yml/badge.svg)](https://github.com/sabdo-cr7/onegate-dz/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6.svg)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933.svg)](https://nodejs.org/)
@@ -18,6 +19,8 @@ Integrating electronic payments in Algeria means dealing with completely differe
 - **One API, All Major Algerian Gateways**: Switch or combine providers without rewriting your checkout logic.
 - **Automatic Failover**: Configure a primary gateway and backup gateways — if one goes down, OneGate DZ seamlessly routes to the next.
 - **Strict Financial Validation**: Enforces provider rules before network calls (e.g., `OCPay` 500–500,000 integer DZD, `SATIM` 50 DZD minimum in centimes, `SofizPay` `orderStatus === 2`, constant-time `HMAC-SHA256` / `RSA-SHA256` verification).
+- **Fail-Fast Timeouts (`timeoutMs`)**: Every adapter enforces an `AbortController` timeout (default `15s`) so hung gateways trigger automatic failover cleanly.
+- **Security Policy**: See [`SECURITY.md`](./SECURITY.md) for financial security guarantees and responsible disclosure.
 - **Local Mock Sandbox (`@onegate-dz/cli`)**: Test full CIB/Edahabia checkouts and signed webhooks locally on `localhost` with zero merchant keys — works with Node.js, PHP, Python, Go, or any HTTP client.
 - **Zero Runtime Dependencies**: Built purely on native `fetch`, `node:http`, and `node:crypto`.
 

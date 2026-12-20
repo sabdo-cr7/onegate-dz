@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import {
   OneGateError,
+  fetchWithTimeout,
   type CreatePaymentInput,
   type OneGateAdapter,
   type PaymentMode,
@@ -19,6 +20,8 @@ export interface SlickPayAdapterOptions {
   defaultContact?: string;
   /** Optional secret token sent in `webhook_signature` for per-invoice webhook verification. */
   webhookSecret?: string;
+  /** Optional request timeout in milliseconds (defaults to `15000`). */
+  timeoutMs?: number;
   /** Optional custom fetch implementation (useful for testing or custom runtimes). */
   fetchFn?: typeof fetch;
 }
@@ -99,9 +102,10 @@ export function slickpayAdapter(options: SlickPayAdapterOptions): OneGateAdapter
   const fetchImpl = options.fetchFn ?? fetch;
 
   async function request<T>(path: string, init: RequestInit): Promise<T> {
-    let response: Response;
-    try {
-      response = await fetchImpl(`${baseUrl}${path}`, {
+    const response = await fetchWithTimeout(
+      fetchImpl,
+      `${baseUrl}${path}`,
+      {
         ...init,
         headers: {
           Authorization: `Bearer ${options.publicKey}`,
@@ -109,15 +113,10 @@ export function slickpayAdapter(options: SlickPayAdapterOptions): OneGateAdapter
           "Content-Type": "application/json",
           ...(init.headers || {}),
         },
-      });
-    } catch (err) {
-      throw new OneGateError("Unable to reach Slick-Pay API.", {
-        code: "PROVIDER_UNAVAILABLE",
-        provider: "slickpay",
-        retryable: true,
-        cause: err,
-      });
-    }
+      },
+      "slickpay",
+      options.timeoutMs
+    );
 
     const text = await response.text();
     let json: Record<string, unknown> | null = null;

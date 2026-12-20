@@ -1,6 +1,7 @@
 import { createVerify } from "node:crypto";
 import {
   OneGateError,
+  fetchWithTimeout,
   verifyHmacSha256,
   type CreatePaymentInput,
   type OneGateAdapter,
@@ -24,6 +25,8 @@ export interface SofizPayAdapterOptions {
   keepReturnUrl?: boolean;
   /** Optional custom base URL (defaults to `https://www.sofizpay.com`). */
   baseUrl?: string;
+  /** Optional request timeout in milliseconds (defaults to `15000`). */
+  timeoutMs?: number;
   /** Optional custom fetch implementation (useful for testing or custom runtimes). */
   fetchFn?: typeof fetch;
 }
@@ -112,20 +115,16 @@ export function sofizpayAdapter(options: SofizPayAdapterOptions): OneGateAdapter
   const fetchImpl = options.fetchFn ?? fetch;
 
   async function requestJson<T>(url: string): Promise<T> {
-    let response: Response;
-    try {
-      response = await fetchImpl(url, {
+    const response = await fetchWithTimeout(
+      fetchImpl,
+      url,
+      {
         method: "GET",
         headers: { Accept: "application/json" },
-      });
-    } catch (err) {
-      throw new OneGateError("Unable to reach SofizPay API.", {
-        code: "PROVIDER_UNAVAILABLE",
-        provider: "sofizpay",
-        retryable: true,
-        cause: err,
-      });
-    }
+      },
+      "sofizpay",
+      options.timeoutMs
+    );
 
     const text = await response.text();
     let json: Record<string, unknown> | null = null;

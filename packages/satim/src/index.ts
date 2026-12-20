@@ -1,5 +1,6 @@
 import {
   OneGateError,
+  fetchWithTimeout,
   type CreatePaymentInput,
   type OneGateAdapter,
   type PaymentMode,
@@ -21,6 +22,8 @@ export interface SatimAdapterOptions {
   verifyEndpoint?: "confirmOrder.do" | "getOrderStatusExtended.do";
   /** Optional custom base URL. */
   baseUrl?: string;
+  /** Optional request timeout in milliseconds (defaults to `15000`). */
+  timeoutMs?: number;
   /** Optional custom fetch implementation (useful for testing or custom runtimes). */
   fetchFn?: typeof fetch;
 }
@@ -92,24 +95,20 @@ export function satimAdapter(options: SatimAdapterOptions): OneGateAdapter {
   const fetchImpl = options.fetchFn ?? fetch;
 
   async function callSatim<T>(endpoint: string, params: URLSearchParams): Promise<T> {
-    let response: Response;
-    try {
-      response = await fetchImpl(`${baseUrl}/${endpoint}`, {
+    const response = await fetchWithTimeout(
+      fetchImpl,
+      `${baseUrl}/${endpoint}`,
+      {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
           Accept: "application/json",
         },
         body: params.toString(),
-      });
-    } catch (err) {
-      throw new OneGateError("Unable to reach SATIM gateway.", {
-        code: "PROVIDER_UNAVAILABLE",
-        provider: "satim",
-        retryable: true,
-        cause: err,
-      });
-    }
+      },
+      "satim",
+      options.timeoutMs
+    );
 
     const text = await response.text();
     let json: Record<string, unknown> | null = null;

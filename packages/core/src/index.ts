@@ -4,7 +4,7 @@ export type { OneGateClient, OneGateOptions } from "./client";
 export { OneGateError } from "./errors";
 export type { OneGateErrorCode, OneGateErrorOptions } from "./errors";
 
-export { validateCreatePaymentInput, verifyHmacSha256 } from "./utils";
+export { fetchWithTimeout, validateCreatePaymentInput, verifyHmacSha256 } from "./utils";
 
 export type {
   CreatePaymentInput,

@@ -1,5 +1,6 @@
 import {
   OneGateError,
+  fetchWithTimeout,
   type CreatePaymentInput,
   type OneGateAdapter,
   type PaymentSession,
@@ -14,6 +15,8 @@ export interface GuiddiniAdapterOptions {
   appSecret: string;
   /** Optional custom base URL (defaults to `https://epay.guiddini.dz/api/payment`). */
   baseUrl?: string;
+  /** Optional request timeout in milliseconds (defaults to `15000`). */
+  timeoutMs?: number;
   /** Optional custom fetch implementation (useful for testing or custom runtimes). */
   fetchFn?: typeof fetch;
 }
@@ -75,9 +78,10 @@ export function guiddiniAdapter(options: GuiddiniAdapterOptions): OneGateAdapter
   const fetchImpl = options.fetchFn ?? fetch;
 
   async function request<T>(path: string, init: RequestInit): Promise<T> {
-    let response: Response;
-    try {
-      response = await fetchImpl(`${baseUrl}${path}`, {
+    const response = await fetchWithTimeout(
+      fetchImpl,
+      `${baseUrl}${path}`,
+      {
         ...init,
         headers: {
           Accept: "application/json",
@@ -86,15 +90,10 @@ export function guiddiniAdapter(options: GuiddiniAdapterOptions): OneGateAdapter
           "x-app-secret": options.appSecret,
           ...(init.headers || {}),
         },
-      });
-    } catch (err) {
-      throw new OneGateError("Unable to reach Guiddini Pay API.", {
-        code: "PROVIDER_UNAVAILABLE",
-        provider: "guiddini",
-        retryable: true,
-        cause: err,
-      });
-    }
+      },
+      "guiddini",
+      options.timeoutMs
+    );
 
     const text = await response.text();
     let json: GuiddiniApiResponse | null = null;

@@ -75,3 +75,40 @@ export function verifyHmacSha256(
 
   return timingSafeEqual(sigBuf, expectedBuf);
 }
+
+/**
+ * Wraps `fetch` with a strict timeout using `AbortController` so hung gateways
+ * fail fast and trigger automatic failover cleanly.
+ */
+export async function fetchWithTimeout(
+  fetchImpl: typeof fetch,
+  url: string,
+  init: RequestInit,
+  provider: string,
+  timeoutMs: number = 15_000
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    return await fetchImpl(url, {
+      ...init,
+      signal: init.signal ?? controller.signal,
+    });
+  } catch (err) {
+    const isAbort = err instanceof Error && err.name === "AbortError";
+    throw new OneGateError(
+      isAbort
+        ? `${provider} API request timed out after ${timeoutMs}ms.`
+        : `Unable to reach ${provider} API.`,
+      {
+        code: "PROVIDER_UNAVAILABLE",
+        provider,
+        retryable: true,
+        cause: err,
+      }
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+}
