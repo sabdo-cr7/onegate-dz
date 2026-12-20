@@ -21,8 +21,8 @@ jobs:
           node-version: "20"
           cache: "npm"
       - run: npm ci
-      - run: npm run typecheck
       - run: npm run build
+      - run: npm run typecheck
       - run: npm test
       - run: node --check examples/node-js/index.mjs
       - run: node --check examples/node-js/index.cjs

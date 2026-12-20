@@ -4,34 +4,6 @@ declare(strict_types=1);
 
 namespace OneGateDz;
 
-use RuntimeException;
-use Throwable;
-
-final class OneGateException extends RuntimeException
-{
-    public function __construct(
-        string $message,
-        public readonly string $errorCode,
-        public readonly ?string $provider = null,
-        public readonly ?int $statusCode = null,
-        public readonly bool $retryable = false,
-        ?Throwable $previous = null
-    ) {
-        parent::__construct($message, 0, $previous);
-    }
-}
-
-interface OneGateAdapter
-{
-    public function getProvider(): string;
-
-    /** @param array<string, mixed> $input */
-    public function createPayment(array $input): array;
-
-    /** @return array<string, mixed> */
-    public function verifyPayment(string $paymentId): array;
-}
-
 final class OneGateClient
 {
     /** @var array<string, OneGateAdapter> */
