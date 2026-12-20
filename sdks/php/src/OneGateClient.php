@@ -10,7 +10,10 @@ final class OneGateClient
     private array $byProvider = [];
 
     /** @param OneGateAdapter[] $adapters */
-    public function __construct(private readonly array $adapters)
+    public function __construct(
+        private readonly array $adapters,
+        private readonly bool $enableFallback = false
+    )
     {
         if (count($adapters) === 0) {
             throw new OneGateException('At least one adapter is required.', 'INVALID_INPUT');
@@ -34,14 +37,14 @@ final class OneGateClient
 
         $ordered = $preferredProvider !== null
             ? [$this->byProvider[$preferredProvider] ?? throw new OneGateException("Unknown provider {$preferredProvider}", 'INVALID_INPUT')]
-            : $this->adapters;
+            : ($this->enableFallback ? $this->adapters : [$this->adapters[0]]);
 
         $lastError = null;
         foreach ($ordered as $adapter) {
             try {
                 return $adapter->createPayment($input);
             } catch (OneGateException $e) {
-                if (!$e->retryable) {
+                if (!$this->enableFallback || !$e->retryable) {
                     throw $e;
                 }
                 $lastError = $e;

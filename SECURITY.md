@@ -11,7 +11,7 @@ Because **OneGate DZ** handles financial transactions and payment gateway integr
    - `OCPay`: enforces integer DZD amounts (`500..500,000`) and strictly checks `CONFIRMED`.
    - `SATIM`: enforces `50 DZD` minimum (`5000` centimes), currency `012`, `errorCode === 0 && orderStatus === 2`.
    - `SofizPay`: strictly requires `orderStatus === 2` and converts webhook centimes (`/ 100`) accurately.
-5. **Strict Network Timeouts**: All adapters enforce `timeoutMs` (default `15,000ms`) via `AbortController` so hung gateways fail fast and trigger automatic failover cleanly.
+5. **Strict Network Timeouts & Opt-In Failover**: All adapters enforce `timeoutMs` (default `15,000ms`) via `AbortController`. Provider failover is **disabled by default** (`enableFallback: false`) so OneGate DZ never silently switches payment gateways, settlement accounts, or fee structures unless the developer explicitly opts in.
 
 ## Reporting a Vulnerability
 

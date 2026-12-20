@@ -73,7 +73,37 @@ describe("@onegate-dz/core", () => {
     expect(verification.status).toBe("paid");
   });
 
-  it("falls back to secondary adapter on retryable provider errors", async () => {
+  it("does NOT switch providers automatically when enableFallback is false (default)", async () => {
+    const primary = makeMockAdapter("chargily", {
+      async createPayment() {
+        throw new OneGateError("Gateway timeout", {
+          code: "PROVIDER_UNAVAILABLE",
+          provider: "chargily",
+          retryable: true,
+        });
+      },
+    });
+    const backup = makeMockAdapter("slickpay");
+    const backupSpy = vi.spyOn(backup, "createPayment");
+    const onFallback = vi.fn();
+
+    const client = createOneGate({
+      adapters: [primary, backup],
+      onFallback,
+    });
+
+    await expect(
+      client.createPayment({ amount: 4000, successUrl: "https://shop.dz/success" })
+    ).rejects.toMatchObject({
+      code: "PROVIDER_UNAVAILABLE",
+      provider: "chargily",
+    });
+
+    expect(backupSpy).not.toHaveBeenCalled();
+    expect(onFallback).not.toHaveBeenCalled();
+  });
+
+  it("falls back to secondary adapter ONLY when enableFallback is explicitly true", async () => {
     const primary = makeMockAdapter("chargily", {
       async createPayment() {
         throw new OneGateError("Gateway timeout", {
@@ -88,6 +118,7 @@ describe("@onegate-dz/core", () => {
 
     const client = createOneGate({
       adapters: [primary, backup],
+      enableFallback: true,
       onFallback,
     });
 

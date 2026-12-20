@@ -17,7 +17,7 @@ Integrating electronic payments in Algeria means dealing with completely differe
 **OneGate DZ** unifies them behind one clean, predictable interface:
 
 - **One API, All Major Algerian Gateways**: Switch or combine providers without rewriting your checkout logic.
-- **Automatic Failover**: Configure a primary gateway and backup gateways — if one goes down, OneGate DZ seamlessly routes to the next.
+- **Explicit Opt-In Failover**: No silent provider switching by default (`enableFallback: false`). Set `enableFallback: true` only when you explicitly want backup routing on retryable errors.
 - **Strict Financial Validation**: Enforces provider rules before network calls (e.g., `OCPay` 500–500,000 integer DZD, `SATIM` 50 DZD minimum in centimes, `SofizPay` `orderStatus === 2`, constant-time `HMAC-SHA256` / `RSA-SHA256` verification).
 - **Fail-Fast Timeouts (`timeoutMs`)**: Every adapter enforces an `AbortController` timeout (default `15s`) so hung gateways trigger automatic failover cleanly.
 - **Security Policy**: See [`SECURITY.md`](./SECURITY.md) for financial security guarantees and responsible disclosure.
@@ -38,6 +38,8 @@ const pay = createOneGate({
     chargilyAdapter({ apiKey: process.env.CHARGILY_KEY!, mode: "sandbox" }),
     ocpayAdapter({ apiKey: process.env.OCPAY_KEY! }),
   ],
+  // Opt-in only: defaults to false so OneGate never silently switches providers
+  enableFallback: false,
   onFallback(err, failed, next) {
     console.warn(`[OneGate] ${failed} failed, switching to ${next}`, err);
   },

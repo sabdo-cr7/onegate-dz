@@ -10,11 +10,16 @@ import type {
 import { validateCreatePaymentInput } from "./utils";
 
 export interface OneGateOptions {
-  /** Primary adapter (or use `adapters` for primary + fallbacks). */
+  /** Primary adapter (or use `adapters` to register multiple providers). */
   adapter?: OneGateAdapter;
-  /** Ordered list of adapters; the first is primary and the rest are automatic fallbacks. */
+  /** Ordered list of adapters; the first is primary. */
   adapters?: OneGateAdapter[];
-  /** Optional hook invoked whenever createPayment fails over to a backup adapter. */
+  /**
+   * Explicitly opt in to automatic failover across `adapters` on retryable errors.
+   * Defaults to `false` for financial safety (no silent provider switching).
+   */
+  enableFallback?: boolean;
+  /** Optional hook invoked whenever createPayment fails over (only when `enableFallback: true`). */
   onFallback?: (
     error: unknown,
     failedProvider: PaymentProviderId,
@@ -85,9 +90,12 @@ export function createOneGate(options: OneGateOptions): OneGateClient {
     ): Promise<PaymentSession> {
       validateCreatePaymentInput(input);
 
+      const enableFallback = options.enableFallback === true;
       const ordered = preferredProvider
         ? [resolveAdapter(preferredProvider)]
-        : list;
+        : enableFallback
+          ? list
+          : [list[0]!];
 
       const errors: Array<{ provider: PaymentProviderId; error: unknown }> = [];
 
@@ -99,7 +107,7 @@ export function createOneGate(options: OneGateOptions): OneGateClient {
             currency: input.currency ?? "DZD",
           });
         } catch (err) {
-          if (err instanceof OneGateError && !err.retryable) {
+          if (!enableFallback || (err instanceof OneGateError && !err.retryable)) {
             throw err;
           }
           errors.push({ provider: current.provider, error: err });

@@ -156,6 +156,8 @@ class OneGateClient:
     def __init__(
         self,
         adapters: list[OneGateAdapter],
+        *,
+        enable_fallback: bool = False,
         on_fallback: Callable[[Exception, str, str], None] | None = None,
     ) -> None:
         if not adapters:
@@ -166,6 +168,7 @@ class OneGateClient:
             )
         self.adapters = adapters
         self._by_provider = {a.provider: a for a in adapters}
+        self.enable_fallback = enable_fallback
         self.on_fallback = on_fallback
 
     def create_payment(
@@ -175,14 +178,14 @@ class OneGateClient:
         ordered = (
             [self._by_provider[preferred_provider]]
             if preferred_provider
-            else self.adapters
+            else (self.adapters if self.enable_fallback else [self.adapters[0]])
         )
         errors: list[tuple[str, Exception]] = []
         for idx, adapter in enumerate(ordered):
             try:
                 return adapter.create_payment(input_data)
             except OneGateError as err:
-                if not err.retryable:
+                if not self.enable_fallback or not err.retryable:
                     raise
                 errors.append((adapter.provider, err))
                 if idx + 1 < len(ordered) and self.on_fallback:

@@ -98,9 +98,10 @@ bool verifyHmacSha256(String rawBody, String signature, String secret) {
 
 class OneGateClient {
   final List<OneGateAdapter> adapters;
+  final bool enableFallback;
   late final Map<String, OneGateAdapter> _byProvider;
 
-  OneGateClient(this.adapters) {
+  OneGateClient(this.adapters, {this.enableFallback = false}) {
     if (adapters.isEmpty) {
       throw OneGateException('At least one adapter is required.', code: 'INVALID_INPUT');
     }
@@ -118,14 +119,14 @@ class OneGateClient {
 
     final ordered = preferredProvider != null
         ? [_byProvider[preferredProvider] ?? (throw OneGateException('Unknown provider', code: 'INVALID_INPUT'))]
-        : adapters;
+        : (enableFallback ? adapters : [adapters.first]);
 
     OneGateException? lastError;
     for (final adapter in ordered) {
       try {
         return await adapter.createPayment(input);
       } on OneGateException catch (e) {
-        if (!e.retryable) rethrow;
+        if (!enableFallback || !e.retryable) rethrow;
         lastError = e;
       }
     }

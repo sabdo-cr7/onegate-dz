@@ -12,6 +12,7 @@ const pay = createOneGate({
       apiKey: process.env.OCPAY_KEY || "oc_key_demo",
     }),
   ],
+  enableFallback: false, // Set to true only if you explicitly want backup routing
   onFallback(err, failed, next) {
     console.warn(`[OneGate] ${failed} failed -> switching to ${next}`, err);
   },
