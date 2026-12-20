@@ -94,4 +94,35 @@ describe("@onegate-dz/cli (mock server + adapter E2E)", () => {
     expect(verification.status).toBe("paid");
     expect(verification.paymentMethod).toBe("edahabia");
   });
+
+  it("expires pending sessions after TTL and rejects late payment attempts", async () => {
+    const shortServer = await startMockServer({
+      port: 0,
+      sessionTtlMs: 30,
+    });
+    try {
+      const pay = createOneGate({
+        adapter: mockAdapter({ baseUrl: shortServer.url }),
+      });
+      const session = await pay.createPayment({
+        amount: 1200,
+        orderId: "ORD-EXP-1",
+        successUrl: "https://shop.dz/ok",
+      });
+      await new Promise((r) => setTimeout(r, 60));
+
+      const ver = await pay.verifyPayment(session.id);
+      expect(ver.paid).toBe(false);
+      expect(ver.status).toBe("expired");
+
+      const lateRes = await fetch(`${shortServer.url}/pay/${session.id}/action`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ outcome: "paid:cib" }),
+      });
+      expect(lateRes.status).toBe(410);
+    } finally {
+      await shortServer.close();
+    }
+  });
 });
