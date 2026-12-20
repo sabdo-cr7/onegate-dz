@@ -53,7 +53,7 @@ jobs:
           php-version: "8.2"
           extensions: "json, curl"
       - run: composer install --no-interaction --prefer-dist
-      - run: vendor/bin/phpunit
+      - run: vendor/bin/phpunit tests
 
   dart-sdk:
     name: "Dart SDK (3.x)"
