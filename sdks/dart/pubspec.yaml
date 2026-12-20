@@ -1,0 +1,13 @@
+name: onegate_dz
+description: Unified, type-safe Dart 3 SDK for Algerian payment gateways (Chargily, OCPay, SlickPay, SofizPay, SATIM, Guiddini).
+version: 0.1.0
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  crypto: ^3.0.3
+  http: ^1.2.2
+
+dev_dependencies:
+  test: ^1.25.0

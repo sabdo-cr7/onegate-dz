@@ -1,0 +1,35 @@
+{
+  "name": "@onegate-dz/guiddini",
+  "version": "0.1.0",
+  "description": "Guiddini Pay (epay.guiddini.dz) CIB & Edahabia adapter for OneGate DZ.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@onegate-dz/core": "0.1.0"
+  },
+  "keywords": [
+    "guiddini",
+    "epay",
+    "algeria",
+    "cib",
+    "edahabia",
+    "onegate-dz"
+  ],
+  "license": "MIT"
+}

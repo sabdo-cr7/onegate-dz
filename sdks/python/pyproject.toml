@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "onegate-dz"
+version = "0.1.0"
+description = "Unified, zero-dependency Python SDK for Algerian payment gateways (Chargily, OCPay, SlickPay, SofizPay, SATIM, Guiddini)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "OneGate DZ Contributors" }]
+keywords = ["algeria", "payment", "dzd", "cib", "edahabia", "chargily", "satim", "ocpay"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

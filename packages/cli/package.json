@@ -1,0 +1,39 @@
+{
+  "name": "@onegate-dz/cli",
+  "version": "0.1.0",
+  "description": "Local CIB & Edahabia sandbox mock server, webhook tester, and adapter for OneGate DZ (works with any language).",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "onegate-dz": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@onegate-dz/core": "0.1.0"
+  },
+  "keywords": [
+    "onegate-dz",
+    "cli",
+    "mock",
+    "sandbox",
+    "cib",
+    "edahabia",
+    "algeria"
+  ],
+  "license": "MIT"
+}

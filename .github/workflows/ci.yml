@@ -1,0 +1,69 @@
+name: OneGate DZ CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  node-ts-js:
+    name: "TypeScript and JavaScript (Node.js)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: node --check examples/node-js/index.mjs
+      - run: node --check examples/node-js/index.cjs
+
+  python-sdk:
+    name: "Python SDK (3.11)"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: PYTHONPATH=src python -m unittest discover -s tests -v
+
+  php-sdk:
+    name: "PHP SDK (8.2)"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/php
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: "json, curl"
+      - run: composer install --no-interaction --prefer-dist
+      - run: vendor/bin/phpunit
+
+  dart-sdk:
+    name: "Dart SDK (3.x)"
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdks/dart
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - run: dart analyze
+      - run: dart test
