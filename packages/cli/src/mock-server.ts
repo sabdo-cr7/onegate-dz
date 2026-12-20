@@ -80,7 +80,7 @@ function renderCheckoutHtml(session: MockSessionRecord): string {
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b0f19; color: #f8fafc; padding: 16px; }
     .card { width: 100%; max-width: 440px; background: #141926; border: 1px solid #263046; border-radius: 16px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
-    .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #1d4ed8/20; color: #60a5fa; border: 1px solid #2563eb; margin-bottom: 12px; }
+    .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(29, 78, 216, 0.2); color: #60a5fa; border: 1px solid #2563eb; margin-bottom: 12px; }
     h1 { font-size: 20px; margin: 0 0 4px; }
     .sub { color: #94a3b8; font-size: 13px; margin: 0 0 20px; }
     .amount-box { background: #0f1420; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
@@ -179,6 +179,80 @@ export async function startMockServer(
         "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type, Authorization",
       });
+      res.end();
+      return;
+    }
+
+    if (method === "GET" && pathname === "/") {
+      const rows = Array.from(sessions.values())
+        .reverse()
+        .slice(0, 15)
+        .map(
+          (s) => `<tr>
+            <td style="padding:8px 6px;border-bottom:1px solid #1e293b;font-family:monospace;font-size:12px;">${escapeHtml(s.id)}</td>
+            <td style="padding:8px 6px;border-bottom:1px solid #1e293b;">${s.amount.toLocaleString("en-US")} DZD</td>
+            <td style="padding:8px 6px;border-bottom:1px solid #1e293b;">${escapeHtml(s.status)}</td>
+            <td style="padding:8px 6px;border-bottom:1px solid #1e293b;"><a href="/pay/${encodeURIComponent(s.id)}" style="color:#60a5fa;">Checkout</a> · <a href="/api/payments/${encodeURIComponent(s.id)}" style="color:#94a3b8;">JSON</a></td>
+          </tr>`
+        )
+        .join("");
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OneGate DZ — Mock Sandbox Dashboard</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: #0b0f19; color: #f8fafc; padding: 32px 16px; }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    .card { background: #141926; border: 1px solid #263046; border-radius: 16px; padding: 24px; margin-bottom: 16px; }
+    .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid #059669; }
+    h1 { margin: 12px 0 6px; font-size: 22px; }
+    p { margin: 0; color: #94a3b8; font-size: 14px; }
+    button { margin-top: 16px; padding: 10px 18px; border-radius: 10px; border: 0; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th { text-align: left; color: #94a3b8; font-weight: 500; padding: 8px 6px; border-bottom: 1px solid #263046; }
+    code { background: #0f1420; padding: 2px 6px; border-radius: 6px; font-size: 12px; color: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="badge">● Online • Local Sandbox</span>
+      <h1>OneGate DZ Mock Server</h1>
+      <p>Endpoints: <code>POST /api/payments</code> · <code>GET /api/payments/:id</code> · <code>GET /health</code></p>
+      <form method="POST" action="/demo">
+        <button type="submit">+ Create Demo Checkout (2,500 DZD)</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:16px;">Recent Sessions (${sessions.size})</h2>
+      ${rows ? `<table><thead><tr><th>ID</th><th>Amount</th><th>Status</th><th>Links</th></tr></thead><tbody>${rows}</tbody></table>` : `<p>No sessions yet. Click the button above or POST to <code>/api/payments</code>.</p>`}
+    </div>
+  </div>
+</body>
+</html>`);
+      return;
+    }
+
+    if (method === "POST" && pathname === "/demo") {
+      const id = `mock_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
+      sessions.set(id, {
+        id,
+        amount: 2500,
+        currency: "DZD",
+        orderId: `DEMO-${sessions.size + 1}`,
+        description: "OneGate DZ Demo Order",
+        status: "pending",
+        successUrl: `${baseUrl}/`,
+        failureUrl: `${baseUrl}/`,
+        webhookUrl: options.defaultWebhookUrl,
+        locale: "fr",
+        createdAt: new Date().toISOString(),
+      });
+      res.writeHead(302, { Location: `/pay/${encodeURIComponent(id)}` });
       res.end();
       return;
     }
