@@ -1,0 +1,162 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OneGate DZ Self-Hosted API",
+    "version": "0.1.0",
+    "description": "Unified, zero-dependency REST API server for Algerian CIB & Edahabia payment gateways (Bring Your Own Keys — OneGate DZ never holds funds or card data)."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:4600",
+      "description": "Local Self-Hosted @onegate-dz/server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Your ONEGATE_API_KEY master secret."
+      }
+    },
+    "schemas": {
+      "CreatePaymentRequest": {
+        "type": "object",
+        "required": ["amount", "successUrl"],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": ["chargily", "ocpay", "slickpay", "sofizpay", "satim", "guiddini", "mock"],
+            "description": "Optional gateway ID. Defaults to the first configured provider."
+          },
+          "amount": {
+            "type": "number",
+            "example": 2500,
+            "description": "Amount in Algerian Dinars (DZD)."
+          },
+          "orderId": {
+            "type": "string",
+            "example": "ORD-2026-001"
+          },
+          "description": {
+            "type": "string",
+            "example": "Premium Subscription"
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": ["cib", "edahabia", "wallet", "auto"]
+          },
+          "successUrl": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://shop.dz/payment/success"
+          },
+          "failureUrl": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://shop.dz/payment/failed"
+          },
+          "webhookUrl": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://shop.dz/api/webhooks/onegate"
+          },
+          "locale": {
+            "type": "string",
+            "enum": ["ar", "fr", "en"],
+            "default": "fr"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "description": "Returns server health status, configured provider IDs, and failover mode.",
+        "responses": {
+          "200": {
+            "description": "Server is healthy"
+          }
+        }
+      }
+    },
+    "/v1/providers": {
+      "get": {
+        "summary": "List Configured Providers",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "List of enabled providers" },
+          "401": { "description": "Missing or invalid ONEGATE_API_KEY" }
+        }
+      }
+    },
+    "/v1/payments": {
+      "post": {
+        "summary": "Create Payment Session",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreatePaymentRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Payment session created with checkoutUrl" },
+          "400": { "description": "Invalid payment input" },
+          "401": { "description": "Unauthorized" },
+          "502": { "description": "Upstream gateway unavailable" }
+        }
+      }
+    },
+    "/v1/payments/{id}": {
+      "get": {
+        "summary": "Verify Payment Status",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Payment or invoice reference returned by createPayment."
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "Gateway provider ID (e.g., ocpay, chargily, satim)."
+          }
+        ],
+        "responses": {
+          "200": { "description": "Normalized payment verification result" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Payment not found" }
+        }
+      }
+    },
+    "/v1/webhooks/{provider}": {
+      "post": {
+        "summary": "Receive & Verify Provider Webhook",
+        "description": "Validates the provider's cryptographic signature (HMAC-SHA256 / RSA-SHA256) against the raw request body.",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" },
+            "example": "chargily"
+          }
+        ],
+        "responses": {
+          "200": { "description": "Signature verified and event normalized" },
+          "401": { "description": "Invalid webhook signature" }
+        }
+      }
+    }
+  }
+}

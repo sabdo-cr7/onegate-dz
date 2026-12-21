@@ -76,6 +76,10 @@
         ]
       },
       {
+        "tab": "API Reference",
+        "openapi": "openapi.json"
+      },
+      {
         "tab": "Security & Trust",
         "groups": [
           {
