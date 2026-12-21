@@ -25,15 +25,18 @@ const pay = createOneGate({
 ```
 
 ## Strict Validation
-- Enforces **integer** amounts between **500 DZD** and **500,000 DZD** before making any network call.
+- Enforces **integer** amounts between **100 DZD** and **500,000 DZD** before making any network call (verified live against `api.oneclickdz.com/v3/ocpay/createLink`: `50 DZD` returns `400 ERR_VALIDATION` `"must be >= 100"`, while `100 DZD` returns `200 OK`; note that OneClickDZ's best-practices documentation still mentions `500 DZD`).
+- `productInfo.title` is strictly required by the API (`400 ERR_VALIDATION` `"must have required property 'title'"`).
 - Maps HTTP `403 DUPLICATED_REF` to non-retryable `INVALID_INPUT` (never mistaken for auth failure or failover trigger).
 
 ## Test Directly in API Reference
 You can test `POST /createLink` and `GET /checkPayment/{paymentRef}` directly against `https://api.oneclickdz.com/v3/ocpay` from the **API Reference → OneClickDZ OCPay (Direct)** tab using your `X-Access-Token` key. Requests go directly to OneClickDZ — never through any OneGate DZ server.
 
-## Known Provider Quirk (Verified in Live Sandbox Testing)
+## Known Provider Quirks (Verified in Live Sandbox Testing)
 <Warning>
   In live testing on `api.oneclickdz.com/v3/ocpay`, `POST /createLink` returned `data.paymentLink.isSandbox: true`, while `GET /checkPayment/{paymentRef}` returned `data.transactionDetails.isSandbox: false` while `status` was `"PENDING"` (`"Payment not yet initiated"`). **Never rely on `transactionDetails.isSandbox === false` alone to assume a payment is live** — track the mode from your own API key environment and `data.paymentLink.isSandbox`, and fulfill orders only when `status === "CONFIRMED"` and the verified `amount` matches your database.
 </Warning>
 
-- `@onegate-dz/ocpay` and the Python SDK handle both flat responses and the nested v3 response fields (`data.paymentLink.ref`, `data.paymentLink.productInfo.amount`, `data.transactionDetails.amount`, `data.transactionDetails.currency`).
+- **Minimum amount discrepancy:** Official best-practices docs mention `500 DZD`, but the live `POST /createLink` endpoint enforces `>= 100 DZD` and accepts `100 DZD` (`200 OK`).
+- **Validation order & rate limiting:** OneClickDZ validates request body schema (`400 ERR_VALIDATION`) before checking `X-Access-Token` (`401 INVALID_ACCESS_TOKEN`). Repeated invalid tokens trigger an attempt counter (`"Attempts left: ..."`).
+- **Nested v3 fields:** `@onegate-dz/ocpay` and the Python SDK handle both flat responses and the nested v3 response fields (`data.paymentLink.ref`, `data.paymentLink.productInfo.amount`, `data.transactionDetails.amount`, `data.transactionDetails.currency`).

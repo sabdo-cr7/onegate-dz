@@ -113,8 +113,8 @@ class OcpayAdapter:
         self.request_fn = request_fn or _default_req(self.provider)
 
     def create_payment(self, input_data: CreatePaymentInput) -> PaymentSession:
-        if not isinstance(input_data.amount, int) or input_data.amount < 500 or input_data.amount > 500_000:
-            raise OneGateError("OCPay amount must be an integer between 500 and 500,000 DZD.", code="INVALID_INPUT", provider=self.provider)
+        if not isinstance(input_data.amount, int) or input_data.amount < 100 or input_data.amount > 500_000:
+            raise OneGateError("OCPay amount must be an integer between 100 and 500,000 DZD.", code="INVALID_INPUT", provider=self.provider)
         title = (input_data.description or input_data.order_id or f"Order {input_data.amount} DZD").strip()
         payload: dict[str, Any] = {
             "productInfo": {"title": title, "description": title, "amount": input_data.amount},

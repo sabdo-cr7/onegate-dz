@@ -37,10 +37,10 @@
           },
           "amount": {
             "type": "integer",
-            "minimum": 500,
+            "minimum": 100,
             "maximum": 500000,
-            "example": 500,
-            "description": "Integer amount in Algerian Dinars (DZD), between 500 and 500,000."
+            "example": 100,
+            "description": "Integer amount in Algerian Dinars (DZD). Live API enforces >= 100 DZD (official best-practices docs mention 500..500,000 DZD)."
           }
         }
       },
@@ -87,7 +87,7 @@
       "post": {
         "operationId": "ocpayCreateLink",
         "summary": "Create Payment Link",
-        "description": "Creates a OneClickDZ OCPay v3 checkout session directly on `api.oneclickdz.com` and returns `paymentUrl` and `paymentRef`. Requires an integer `amount` between 500 and 500,000 DZD.",
+        "description": "Creates a OneClickDZ OCPay v3 checkout session directly on `api.oneclickdz.com` and returns `paymentUrl` and `paymentRef`. Live API requires `productInfo.title` and an integer `amount >= 100` DZD (verified in live sandbox testing; official docs mention 500..500,000 DZD).",
         "requestBody": {
           "required": true,
           "content": {

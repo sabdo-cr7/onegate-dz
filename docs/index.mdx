@@ -35,7 +35,7 @@ description: Unified, zero-dependency payment SDK, local CIB/Edahabia sandbox, a
 | Provider | Package | Auth Style | Strict Verification |
 | :--- | :--- | :--- | :--- |
 | **Chargily Pay V2** | `@onegate-dz/chargily` | `Bearer` | `checkout.paid` + `HMAC-SHA256` |
-| **OCPay / Navio v3** | `@onegate-dz/ocpay` | `X-Access-Token` | Integer `500..500,000` DZD + `CONFIRMED` |
+| **OCPay / Navio v3** | `@onegate-dz/ocpay` | `X-Access-Token` | Integer `100..500,000` DZD + `CONFIRMED` |
 | **Slick-Pay V2** | `@onegate-dz/slickpay` | `Bearer` | `completed === 1` + `webhook_signature` |
 | **SofizPay** | `@onegate-dz/sofizpay` | Account param | `orderStatus === 2` + `RSA-SHA256` |
 | **SATIM (Direct CIB Web)** | `@onegate-dz/satim` | Form credentials | `errorCode === 0 && orderStatus === 2` |

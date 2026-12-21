@@ -78,7 +78,7 @@ interface OcpayCheckPaymentData {
 }
 
 const DEFAULT_OCPAY_BASE_URL = "https://api.oneclickdz.com/v3/ocpay";
-const MIN_OCPAY_AMOUNT = 500;
+const MIN_OCPAY_AMOUNT = 100;
 const MAX_OCPAY_AMOUNT = 500_000;
 
 function mapOcpayStatus(status: string | undefined): PaymentStatus {
@@ -216,7 +216,7 @@ export function ocpayAdapter(options: OcpayAdapterOptions): OneGateAdapter {
     provider: "ocpay",
 
     async createPayment(input: CreatePaymentInput): Promise<PaymentSession> {
-      // Strict OneClickDZ v3 validation: amount must be an integer between 500 and 500,000 DZD
+      // Strict OneClickDZ v3 validation: live API enforces integer >= 100 DZD (docs mention 500)
       if (
         !Number.isInteger(input.amount) ||
         input.amount < MIN_OCPAY_AMOUNT ||

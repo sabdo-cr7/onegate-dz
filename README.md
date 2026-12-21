@@ -19,7 +19,7 @@ Integrating electronic payments in Algeria means dealing with completely differe
 
 - **One API, All Major Algerian Gateways**: Switch or combine providers without rewriting your checkout logic.
 - **Explicit Opt-In Failover**: No silent provider switching by default (`enableFallback: false`). Set `enableFallback: true` only when you explicitly want backup routing on retryable errors.
-- **Strict Financial Validation**: Enforces provider rules before network calls (e.g., `OCPay` 500–500,000 integer DZD, `SATIM` 50 DZD minimum in centimes, `SofizPay` `orderStatus === 2`, constant-time `HMAC-SHA256` / `RSA-SHA256` verification).
+- **Strict Financial Validation**: Enforces provider rules before network calls (e.g., `OCPay` 100–500,000 integer DZD, `SATIM` 50 DZD minimum in centimes, `SofizPay` `orderStatus === 2`, constant-time `HMAC-SHA256` / `RSA-SHA256` verification).
 - **Fail-Fast Timeouts (`timeoutMs`)**: Every adapter enforces an `AbortController` timeout (default `15s`) so hung gateways trigger automatic failover cleanly.
 - **Security Policy**: See [`SECURITY.md`](./SECURITY.md) for financial security guarantees and responsible disclosure.
 - **Local Mock Sandbox (`@onegate-dz/cli`)**: Test full CIB/Edahabia checkouts and signed webhooks locally on `localhost` with zero merchant keys — works with Node.js, PHP, Python, Go, or any HTTP client.

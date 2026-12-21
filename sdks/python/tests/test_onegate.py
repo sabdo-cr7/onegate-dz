@@ -22,7 +22,7 @@ class TestOneGatePython(unittest.TestCase):
 
         client = OneGateClient([OcpayAdapter("oc_key", request_fn=fake_req)])
         with self.assertRaises(OneGateError):
-            client.create_payment(CreatePaymentInput(amount=499, success_url="https://shop.dz/ok"))
+            client.create_payment(CreatePaymentInput(amount=99, success_url="https://shop.dz/ok"))
 
         session = client.create_payment(CreatePaymentInput(amount=2000, success_url="https://shop.dz/ok"))
         self.assertEqual(session.id, "REF-1")

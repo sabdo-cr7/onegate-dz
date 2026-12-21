@@ -3,14 +3,14 @@ import { createOneGate } from "@onegate-dz/core";
 import { ocpayAdapter } from "../index";
 
 describe("@onegate-dz/ocpay", () => {
-  it("enforces strict integer DZD bounds (500..500,000) before calling API", async () => {
+  it("enforces strict integer DZD bounds (100..500,000) before calling API", async () => {
     const fetchMock = vi.fn<typeof fetch>();
     const pay = createOneGate({
       adapter: ocpayAdapter({ apiKey: "oc_key_123", fetchFn: fetchMock }),
     });
 
     await expect(
-      pay.createPayment({ amount: 499, successUrl: "https://shop.dz/ok" })
+      pay.createPayment({ amount: 99, successUrl: "https://shop.dz/ok" })
     ).rejects.toMatchObject({ code: "INVALID_INPUT" });
 
     await expect(
