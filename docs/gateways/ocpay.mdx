@@ -30,3 +30,10 @@ const pay = createOneGate({
 
 ## Test Directly in API Reference
 You can test `POST /createLink` and `GET /checkPayment/{paymentRef}` directly against `https://api.oneclickdz.com/v3/ocpay` from the **API Reference → OneClickDZ OCPay (Direct)** tab using your `X-Access-Token` key. Requests go directly to OneClickDZ — never through any OneGate DZ server.
+
+## Known Provider Quirk (Verified in Live Sandbox Testing)
+<Warning>
+  In live testing on `api.oneclickdz.com/v3/ocpay`, `POST /createLink` returned `data.paymentLink.isSandbox: true`, while `GET /checkPayment/{paymentRef}` returned `data.transactionDetails.isSandbox: false` while `status` was `"PENDING"` (`"Payment not yet initiated"`). **Never rely on `transactionDetails.isSandbox === false` alone to assume a payment is live** — track the mode from your own API key environment and `data.paymentLink.isSandbox`, and fulfill orders only when `status === "CONFIRMED"` and the verified `amount` matches your database.
+</Warning>
+
+- `@onegate-dz/ocpay` and the Python SDK handle both flat responses and the nested v3 response fields (`data.paymentLink.ref`, `data.paymentLink.productInfo.amount`, `data.transactionDetails.amount`, `data.transactionDetails.currency`).

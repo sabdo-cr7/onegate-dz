@@ -132,12 +132,26 @@ class OcpayAdapter:
         if status_code >= 400 or resp.get("success") is False:
             raise OneGateError(str(resp.get("message", f"OCPay error {status_code}")), code="PROVIDER_UNAVAILABLE", provider=self.provider, retryable=status_code >= 500)
         data = resp.get("data") or resp
+        payment_link = data.get("paymentLink") if isinstance(data.get("paymentLink"), dict) else {}
+        product_info = payment_link.get("productInfo") if isinstance(payment_link.get("productInfo"), dict) else {}
+        payment_ref = data.get("paymentRef") or payment_link.get("ref") or data.get("ref") or data.get("id")
+        payment_url = data.get("paymentUrl") or data.get("url")
+        if not payment_ref or not payment_url:
+            raise OneGateError(
+                "OneClickDZ OCPay did not return paymentUrl and paymentRef.",
+                code="UNKNOWN_ERROR",
+                provider=self.provider,
+                retryable=True,
+            )
+        amount = data.get("amount")
+        if amount is None:
+            amount = product_info.get("amount", input_data.amount)
         return PaymentSession(
-            id=str(data["paymentRef"]),
+            id=str(payment_ref),
             provider=self.provider,
-            checkout_url=str(data["paymentUrl"]),
+            checkout_url=str(payment_url),
             status="pending",
-            amount=float(input_data.amount),
+            amount=float(amount),
             raw=data,
         )
 
@@ -151,14 +165,16 @@ class OcpayAdapter:
         if status_code >= 400 or resp.get("success") is False:
             raise OneGateError(f"OCPay check error {status_code}", code="PAYMENT_NOT_FOUND", provider=self.provider)
         data = resp.get("data") or resp
+        tx = data.get("transactionDetails") if isinstance(data.get("transactionDetails"), dict) else {}
         raw_status = str(data.get("status", "PENDING")).upper()
         paid = raw_status in ("CONFIRMED", "PAID", "SUCCESS")
+        amount = tx.get("amount") if tx.get("amount") is not None else data.get("amount", 0)
         return PaymentVerification(
             id=str(data.get("paymentRef", payment_id)),
             provider=self.provider,
             status="paid" if paid else "pending",
             paid=paid,
-            amount=float(data.get("amount", 0)),
+            amount=float(amount),
             order_id=data.get("ref"),
             raw=data,
         )

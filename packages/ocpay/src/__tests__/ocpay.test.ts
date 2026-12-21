@@ -144,4 +144,73 @@ describe("@onegate-dz/ocpay", () => {
       pay.createPayment({ amount: 1000, orderId: "DUP-1", successUrl: "https://shop.dz/ok" })
     ).rejects.toMatchObject({ code: "INVALID_INPUT", retryable: false });
   });
+
+  it("parses real nested v3 paymentLink and transactionDetails response shapes", async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              paymentLink: {
+                uid: "xpCgH3PL46bWebFkrwM5zJi1Jb32",
+                ref: "OCPL-17B11C-7412",
+                isSandbox: true,
+                productInfo: {
+                  title: "TopUp Wallet",
+                  description: "Thanx",
+                  amount: 500,
+                },
+                feeMode: "NO_FEE",
+                successMessage: "",
+                redirectUrl: "https://shop.dz/return",
+                time: "2026-12-21T10:00:48.586Z",
+              },
+              paymentUrl: "https://pay.ocdz.link/pay/OCPL-17B11C-7412",
+            },
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              status: "PENDING",
+              message: "Payment not yet initiated",
+              paymentRef: "OCPL-17B11C-7412",
+              transactionDetails: {
+                amount: 500,
+                currency: "DZD",
+                isSandbox: false,
+              },
+            },
+            meta: { timestamp: "2026-12-21T10:02:35.534Z" },
+          }),
+          { status: 200 }
+        )
+      );
+
+    const pay = createOneGate({
+      adapter: ocpayAdapter({ apiKey: "oc_key_123", fetchFn: fetchMock }),
+    });
+
+    const session = await pay.createPayment({
+      amount: 500,
+      description: "TopUp Wallet",
+      successUrl: "https://shop.dz/return",
+    });
+
+    expect(session.id).toBe("OCPL-17B11C-7412");
+    expect(session.amount).toBe(500);
+    expect(session.checkoutUrl).toBe("https://pay.ocdz.link/pay/OCPL-17B11C-7412");
+
+    const verification = await pay.verifyPayment("OCPL-17B11C-7412");
+    expect(verification.id).toBe("OCPL-17B11C-7412");
+    expect(verification.paid).toBe(false);
+    expect(verification.status).toBe("pending");
+    expect(verification.amount).toBe(500);
+    expect(verification.currency).toBe("DZD");
+  });
 });

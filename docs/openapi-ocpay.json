@@ -100,7 +100,7 @@
         },
         "responses": {
           "200": {
-            "description": "Payment link created (`data.paymentUrl`, `data.paymentRef`, `data.status`)"
+            "description": "Payment link created (`data.paymentLink.ref`, `data.paymentLink.isSandbox`, `data.paymentLink.productInfo.amount`, `data.paymentUrl`, and optional top-level `data.paymentRef`)"
           },
           "201": {
             "description": "Payment link created"
@@ -124,7 +124,7 @@
       "get": {
         "operationId": "ocpayCheckPayment",
         "summary": "Check Payment Status",
-        "description": "Checks the authoritative payment status directly from OneClickDZ OCPay v3. Treat the order as paid strictly when `status` is `CONFIRMED` (or `PAID` / `SUCCESS`).",
+        "description": "Checks the authoritative payment status directly from OneClickDZ OCPay v3. Treat the order as paid strictly when `status` is `CONFIRMED` (or `PAID` / `SUCCESS`). Caution: in live sandbox testing, `transactionDetails.isSandbox` returned `false` while `status` was `PENDING` (`Payment not yet initiated`) even though `createLink` returned `paymentLink.isSandbox: true` — never rely on `transactionDetails.isSandbox === false` alone to assume a payment is live.",
         "parameters": [
           {
             "name": "paymentRef",
@@ -133,12 +133,12 @@
             "schema": {
               "type": "string"
             },
-            "description": "The `paymentRef` returned by `POST /createLink`."
+            "description": "The `paymentRef` (or `paymentLink.ref`) returned by `POST /createLink`."
           }
         ],
         "responses": {
           "200": {
-            "description": "Payment status returned (`data.status`, `data.amount`, `data.paymentRef`, `data.paidAt`)"
+            "description": "Payment status returned (`data.status`, `data.message`, `data.paymentRef`, `data.transactionDetails.amount`, `data.transactionDetails.currency`, `data.transactionDetails.isSandbox`)"
           },
           "401": {
             "description": "Missing or invalid X-Access-Token API key"

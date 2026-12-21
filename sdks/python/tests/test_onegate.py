@@ -29,6 +29,38 @@ class TestOneGatePython(unittest.TestCase):
         ver = client.verify_payment("REF-1")
         self.assertTrue(ver.paid)
 
+    def test_ocpay_nested_v3_response_shapes(self) -> None:
+        def fake_req(url: str, method: str, headers: dict, body: bytes | None):
+            if url.endswith("/createLink"):
+                return 200, {
+                    "success": True,
+                    "data": {
+                        "paymentLink": {
+                            "ref": "OCPL-17B11C-7412",
+                            "isSandbox": True,
+                            "productInfo": {"title": "TopUp Wallet", "amount": 500},
+                        },
+                        "paymentUrl": "https://pay.ocdz.link/pay/OCPL-17B11C-7412",
+                    },
+                }
+            return 200, {
+                "success": True,
+                "data": {
+                    "status": "PENDING",
+                    "message": "Payment not yet initiated",
+                    "paymentRef": "OCPL-17B11C-7412",
+                    "transactionDetails": {"amount": 500, "currency": "DZD", "isSandbox": False},
+                },
+            }
+
+        client = OneGateClient([OcpayAdapter("oc_key", request_fn=fake_req)])
+        session = client.create_payment(CreatePaymentInput(amount=500, success_url="https://shop.dz/ok"))
+        self.assertEqual(session.id, "OCPL-17B11C-7412")
+        self.assertEqual(session.amount, 500.0)
+        ver = client.verify_payment("OCPL-17B11C-7412")
+        self.assertFalse(ver.paid)
+        self.assertEqual(ver.amount, 500.0)
+
     def test_chargily_webhook_hmac(self) -> None:
         secret = "test_sk_123"
         adapter = ChargilyAdapter(secret)

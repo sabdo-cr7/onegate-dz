@@ -33,7 +33,23 @@ interface OcpayApiWrapper<T> {
   message?: string;
 }
 
+interface OcpayPaymentLink {
+  uid?: string;
+  ref?: string;
+  isSandbox?: boolean;
+  productInfo?: {
+    title?: string;
+    description?: string;
+    amount?: number;
+  };
+  feeMode?: string;
+  successMessage?: string;
+  redirectUrl?: string;
+  time?: string;
+}
+
 interface OcpayCreateLinkData {
+  paymentLink?: OcpayPaymentLink;
   paymentUrl?: string;
   url?: string;
   paymentRef?: string;
@@ -43,12 +59,22 @@ interface OcpayCreateLinkData {
   amount?: number;
 }
 
+interface OcpayTransactionDetails {
+  amount?: number;
+  currency?: string;
+  isSandbox?: boolean;
+  paidAt?: string;
+}
+
 interface OcpayCheckPaymentData {
   status?: string;
+  message?: string;
   amount?: number;
+  currency?: string;
   paymentRef?: string;
   ref?: string;
   paidAt?: string;
+  transactionDetails?: OcpayTransactionDetails;
 }
 
 const DEFAULT_OCPAY_BASE_URL = "https://api.oneclickdz.com/v3/ocpay";
@@ -242,7 +268,10 @@ export function ocpayAdapter(options: OcpayAdapterOptions): OneGateAdapter {
       });
 
       const checkoutUrl = data.paymentUrl || data.url;
-      const paymentRef = data.paymentRef || data.ref || data.id;
+      const paymentRef =
+        data.paymentRef || data.paymentLink?.ref || data.ref || data.id;
+      const resolvedAmount =
+        data.amount ?? data.paymentLink?.productInfo?.amount ?? input.amount;
 
       if (!checkoutUrl || !paymentRef) {
         throw new OneGateError(
@@ -260,7 +289,7 @@ export function ocpayAdapter(options: OcpayAdapterOptions): OneGateAdapter {
         provider: "ocpay",
         checkoutUrl,
         status: mapOcpayStatus(data.status),
-        amount: Number(data.amount ?? input.amount),
+        amount: Number(resolvedAmount),
         currency: "DZD",
         raw: data,
       };
@@ -273,16 +302,17 @@ export function ocpayAdapter(options: OcpayAdapterOptions): OneGateAdapter {
       );
 
       const status = mapOcpayStatus(data.status);
+      const resolvedAmount = data.transactionDetails?.amount ?? data.amount ?? 0;
 
       return {
         id: data.paymentRef || paymentId,
         provider: "ocpay",
         status,
         paid: status === "paid",
-        amount: Number(data.amount ?? 0),
+        amount: Number(resolvedAmount),
         currency: "DZD",
         orderId: data.ref,
-        paidAt: data.paidAt,
+        paidAt: data.paidAt || data.transactionDetails?.paidAt,
         raw: data,
       };
     },
