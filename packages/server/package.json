@@ -1,0 +1,47 @@
+{
+  "name": "@onegate-dz/server",
+  "version": "0.1.0",
+  "description": "Self-hosted unified REST API server for Algerian payment gateways (Bring Your Own Keys — no funds held).",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "onegate-server": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/bin.js"
+  },
+  "dependencies": {
+    "@onegate-dz/core": "0.1.0",
+    "@onegate-dz/chargily": "0.1.0",
+    "@onegate-dz/ocpay": "0.1.0",
+    "@onegate-dz/slickpay": "0.1.0",
+    "@onegate-dz/sofizpay": "0.1.0",
+    "@onegate-dz/satim": "0.1.0",
+    "@onegate-dz/guiddini": "0.1.0",
+    "@onegate-dz/cli": "0.1.0"
+  },
+  "keywords": [
+    "onegate-dz",
+    "rest-api",
+    "self-hosted",
+    "algeria",
+    "payment-orchestrator",
+    "cib",
+    "edahabia"
+  ],
+  "license": "MIT"
+}

@@ -83,6 +83,26 @@ Use it with `mockAdapter({ baseUrl: "http://127.0.0.1:4500", webhookSecret: "my_
 | **SATIM (Direct CIB Web)** | CIB, Edahabia | `@onegate-dz/satim` | Ready |
 | **Guiddini Pay** | CIB, Edahabia | `@onegate-dz/guiddini` | Ready |
 | **Local Mock Sandbox CLI** | Simulated CIB & Edahabia | `@onegate-dz/cli` | Ready |
+| **Self-Hosted REST API Server** | All configured gateways (BYOK) | `@onegate-dz/server` | Ready |
+
+---
+
+## Self-Hosted Unified REST API (`@onegate-dz/server`)
+
+OneGate DZ **never holds funds or card data**. Merchants can self-host `@onegate-dz/server` with their own gateway API keys (`Bring Your Own Keys`) so **any language** (`Go`, `Rust`, `Java`, `C#`, `Flutter`, `PHP`, `Python`, `curl`) can call one secure REST API:
+
+```bash
+cp .env.example .env
+docker build -t onegate-dz-server .
+docker run --env-file .env -p 4600:4600 onegate-dz-server
+```
+
+Endpoints:
+- `GET /health` — server status & configured providers
+- `GET /v1/providers` — requires `Authorization: Bearer <ONEGATE_API_KEY>`
+- `POST /v1/payments` — create a payment session (`provider` optional)
+- `GET /v1/payments/:id?provider=...` — verify payment status server-side
+- `POST /v1/webhooks/:provider` — verifies provider signature (`HMAC-SHA256` / `RSA-SHA256`) and optionally forwards the normalized event to `ONEGATE_FORWARD_WEBHOOK_URL`
 
 ---
 
