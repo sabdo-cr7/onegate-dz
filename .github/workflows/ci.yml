@@ -21,6 +21,7 @@ jobs:
           node-version: "20"
           cache: "npm"
       - run: npm ci
+      - run: node scripts/audit-urls.mjs
       - run: npm run build
       - run: npm run typecheck
       - run: npm test

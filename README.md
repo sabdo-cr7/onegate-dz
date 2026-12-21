@@ -71,19 +71,36 @@ Use it with `mockAdapter({ baseUrl: "http://127.0.0.1:4500", webhookSecret: "my_
 
 ---
 
-## Supported Packages
+> **Disclaimer**: OneGate DZ is an independent, unofficial open-source community toolkit created to simplify developer integrations. It is **not** affiliated with, endorsed by, or replacing Chargily, OneClickDZ, Slick-Pay, SofizPay, SATIM, Algérie Poste, GIE Monétique, or Guiddini. Always obtain merchant accounts and credentials directly from the official providers below.
 
-| Provider | Cards Supported | Package | Status |
+---
+
+## Trust & Transparency ("Don't Trust, Verify")
+
+We know developers should never blindly trust third-party code that touches payment API keys:
+
+- **Zero Runtime Dependencies**: Every package uses only native `fetch`, `node:http`, and `node:crypto` — no telemetry, no analytics, no hidden network calls.
+- **Automated Outbound URL Allowlist**: CI runs [`scripts/audit-urls.mjs`](./scripts/audit-urls.mjs) on every push/PR and fails automatically if any unapproved domain or forbidden API (`eval`, `child_process`, `fs`) is added.
+- **Read & Copy Option**: Each adapter is a single small file (~180–260 lines). You can audit it in 2 minutes and copy it directly into your project instead of installing a package.
+- **No Silent Failover**: `enableFallback` is strictly `false` by default.
+- **Provenance-Ready Releases**: [`.github/workflows/release.yml`](./.github/workflows/release.yml) publishes with `npm publish --provenance` so packages are cryptographically tied to this exact source repo.
+- **Full Audit Guide**: See [`AUDIT.md`](./AUDIT.md) and [`SECURITY.md`](./SECURITY.md).
+
+---
+
+## Supported Packages & Official Provider Docs
+
+| Provider | Cards Supported | Package | Official Docs |
 | :--- | :--- | :--- | :--- |
-| **Core & Failover Engine** | — | `@onegate-dz/core` | Ready |
-| **Chargily Pay V2** | CIB, Edahabia | `@onegate-dz/chargily` | Ready |
-| **OCPay / Navio (OneClickDZ)** | CIB, Edahabia | `@onegate-dz/ocpay` | Ready |
-| **Slick-Pay V2** | CIB, Edahabia, Wallet | `@onegate-dz/slickpay` | Ready |
-| **SofizPay** | CIB, Edahabia | `@onegate-dz/sofizpay` | Ready |
-| **SATIM (Direct CIB Web)** | CIB, Edahabia | `@onegate-dz/satim` | Ready |
-| **Guiddini Pay** | CIB, Edahabia | `@onegate-dz/guiddini` | Ready |
-| **Local Mock Sandbox CLI** | Simulated CIB & Edahabia | `@onegate-dz/cli` | Ready |
-| **Self-Hosted REST API Server** | All configured gateways (BYOK) | `@onegate-dz/server` | Ready |
+| **Core & Opt-In Failover Engine** | — | `@onegate-dz/core` | [`AUDIT.md`](./AUDIT.md) |
+| **Chargily Pay V2** | CIB, Edahabia | `@onegate-dz/chargily` | [dev.chargily.com](https://dev.chargily.com) |
+| **OCPay / Navio (OneClickDZ)** | CIB, Edahabia | `@onegate-dz/ocpay` | [docs.oneclickdz.com](https://docs.oneclickdz.com) |
+| **Slick-Pay V2** | CIB, Edahabia, Wallet | `@onegate-dz/slickpay` | [developers.slick-pay.com](https://developers.slick-pay.com) |
+| **SofizPay** | CIB, Edahabia | `@onegate-dz/sofizpay` | [sofizpay.com](https://sofizpay.com) |
+| **SATIM (Direct CIB Web)** | CIB, Edahabia | `@onegate-dz/satim` | [satim.dz](https://satim.dz) |
+| **Guiddini Pay** | CIB, Edahabia | `@onegate-dz/guiddini` | [epay.guiddini.dz](https://epay.guiddini.dz) |
+| **Local Mock Sandbox CLI** | Simulated CIB & Edahabia | `@onegate-dz/cli` | Local only (`127.0.0.1`) |
+| **Self-Hosted REST API Server** | All configured gateways (BYOK) | `@onegate-dz/server` | [`Dockerfile`](./Dockerfile) |
 
 ---
 
