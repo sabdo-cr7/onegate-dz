@@ -1,0 +1,84 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SATIM Direct API (Official Endpoint)",
+    "version": "1.0.0",
+    "description": "Direct interactive playground for SATIM Algeria (`https://test2.satim.dz/payment/rest` sandbox / `https://cib.satim.dz/payment/rest` live). Uses `application/x-www-form-urlencoded`, ISO currency code `012` (DZD), and amounts in **centimes** (minimum `5000` = `50 DZD`). Requests go directly to SATIM — OneGate DZ never proxies or stores credentials."
+  },
+  "servers": [
+    {
+      "url": "https://test2.satim.dz/payment/rest",
+      "description": "SATIM Test / Sandbox (test2.satim.dz)"
+    },
+    {
+      "url": "https://cib.satim.dz/payment/rest",
+      "description": "SATIM Production / Live (cib.satim.dz)"
+    }
+  ],
+  "paths": {
+    "/register.do": {
+      "post": {
+        "operationId": "satimRegisterOrder",
+        "summary": "Register Order",
+        "description": "Registers a CIB/Edahabia payment order directly with SATIM and returns `orderId` and `formUrl`. Minimum `amount` is `5000` centimes (`50 DZD`).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": ["userName", "password", "orderNumber", "amount", "currency", "returnUrl", "failUrl", "language", "jsonParams"],
+                "properties": {
+                  "userName": { "type": "string", "description": "SATIM merchant API username." },
+                  "password": { "type": "string", "description": "SATIM merchant API password." },
+                  "orderNumber": { "type": "string", "maxLength": 32, "example": "ORDTEST001", "description": "Alphanumeric order number (max 32 chars)." },
+                  "amount": { "type": "integer", "minimum": 5000, "example": 5000, "description": "Amount in centimes (`5000` = `50 DZD`)." },
+                  "currency": { "type": "string", "enum": ["012"], "default": "012", "description": "ISO 4217 numeric code for DZD (`012`)." },
+                  "returnUrl": { "type": "string", "format": "uri", "example": "https://onegate-dz.mintlify.site/gateways/satim" },
+                  "failUrl": { "type": "string", "format": "uri", "example": "https://onegate-dz.mintlify.site/gateways/satim" },
+                  "language": { "type": "string", "enum": ["fr", "ar", "en"], "default": "fr" },
+                  "jsonParams": {
+                    "type": "string",
+                    "example": "{\"force_terminal_id\":\"E010XXXXXX\",\"udf1\":\"ORDTEST001\"}",
+                    "description": "JSON string containing `force_terminal_id` and `udf1` (alphanumeric, max 20 chars)."
+                  },
+                  "description": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "SATIM response (`errorCode === 0`, `orderId`, `formUrl`)" }
+        }
+      }
+    },
+    "/confirmOrder.do": {
+      "post": {
+        "operationId": "satimConfirmOrder",
+        "summary": "Confirm Order",
+        "description": "Confirms an order directly with SATIM. Treat the payment as paid **strictly** when `errorCode === 0` AND `orderStatus === 2`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": ["userName", "password", "orderId", "language"],
+                "properties": {
+                  "userName": { "type": "string" },
+                  "password": { "type": "string" },
+                  "orderId": { "type": "string", "description": "The `orderId` returned by `register.do`." },
+                  "language": { "type": "string", "default": "FR" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Confirmation response (`errorCode`, `orderStatus`, `amount` in centimes, `params.udf1`)" }
+        }
+      }
+    }
+  }
+}

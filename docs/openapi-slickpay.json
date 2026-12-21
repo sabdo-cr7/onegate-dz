@@ -1,0 +1,118 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Slick-Pay V2 API (Direct Official Endpoint)",
+    "version": "2.0.0",
+    "description": "Direct interactive playground for Slick-Pay V2 (`https://devapi.slick-pay.com/api/v2` sandbox / `https://prodapi.slick-pay.com/api/v2` live). Requests go directly to Slick-Pay — OneGate DZ never proxies, logs, or stores your keys, funds, or customer data."
+  },
+  "servers": [
+    {
+      "url": "https://devapi.slick-pay.com/api/v2",
+      "description": "Slick-Pay V2 Sandbox (devapi)"
+    },
+    {
+      "url": "https://prodapi.slick-pay.com/api/v2",
+      "description": "Slick-Pay V2 Live (prodapi)"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Your Slick-Pay V2 Public Key passed as `Authorization: Bearer <publicKey>`."
+      }
+    },
+    "schemas": {
+      "SlickPayInvoiceItem": {
+        "type": "object",
+        "required": ["name", "price", "quantity"],
+        "properties": {
+          "name": { "type": "string", "example": "Order 1000 DZD" },
+          "price": { "type": "number", "example": 1000 },
+          "quantity": { "type": "integer", "minimum": 1, "example": 1 }
+        }
+      },
+      "SlickPayCreateInvoiceRequest": {
+        "type": "object",
+        "required": ["amount", "url", "items"],
+        "properties": {
+          "amount": {
+            "type": "number",
+            "example": 1000,
+            "description": "Total invoice amount in DZD."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://onegate-dz.mintlify.site/gateways/slickpay",
+            "description": "Customer redirect URL after checkout."
+          },
+          "items": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SlickPayInvoiceItem" }
+          },
+          "contact": {
+            "type": "string",
+            "description": "Optional Slick-Pay contact UUID (use instead of firstname/lastname/email/phone)."
+          },
+          "firstname": { "type": "string", "example": "Amine" },
+          "lastname": { "type": "string", "example": "Benali" },
+          "email": { "type": "string", "format": "email", "example": "test@example.dz" },
+          "phone": { "type": "string", "example": "0550000000" },
+          "webhook_url": { "type": "string", "format": "uri" },
+          "webhook_signature": { "type": "string" },
+          "webhook_meta_data": {
+            "type": "array",
+            "items": { "type": "object", "additionalProperties": true },
+            "example": [{ "orderId": "ORD-TEST-001" }]
+          }
+        }
+      }
+    }
+  },
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/users/invoices": {
+      "post": {
+        "operationId": "slickpayCreateInvoice",
+        "summary": "Create Invoice",
+        "description": "Creates a Slick-Pay V2 invoice directly on `slick-pay.com` and returns `id` and `url`. Requires either `contact` UUID or customer fields (`firstname`, `lastname`, `email`, `phone`).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SlickPayCreateInvoiceRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Invoice created (`success`, `id`, `url`)" },
+          "401": { "description": "Missing or invalid Bearer public key" },
+          "422": { "description": "Validation error" }
+        }
+      }
+    },
+    "/users/invoices/{id}": {
+      "get": {
+        "operationId": "slickpayGetInvoice",
+        "summary": "Get Invoice Status",
+        "description": "Retrieves invoice details directly from Slick-Pay V2. Treat as paid when `completed` is `1`/`true` or `status` is `\"completed\"`/`\"paid\"`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Invoice `id` returned by `POST /users/invoices`."
+          }
+        ],
+        "responses": {
+          "200": { "description": "Invoice status returned (`data.completed`, `data.status`, `data.amount`)" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Invoice not found" }
+        }
+      }
+    }
+  }
+}

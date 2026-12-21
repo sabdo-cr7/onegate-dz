@@ -1,0 +1,125 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SofizPay API (Direct Official Endpoint)",
+    "version": "1.0.0",
+    "description": "Direct interactive playground for SofizPay CIB/Edahabia (`https://www.sofizpay.com`). Requests go directly to SofizPay — OneGate DZ never proxies, logs, or stores your account ID, funds, or customer data. Note: SofizPay webhooks report `amount` in centimes (divide by 100 for DZD)."
+  },
+  "servers": [
+    {
+      "url": "https://www.sofizpay.com",
+      "description": "Official SofizPay API"
+    }
+  ],
+  "paths": {
+    "/make-cib-transaction/": {
+      "get": {
+        "operationId": "sofizpayMakeCibTransaction",
+        "summary": "Create CIB / Edahabia Transaction",
+        "description": "Initiates a SofizPay checkout session with `redirect=no` and returns JSON containing `checkout_url` / `url` and `order_number` / `transaction_id`.",
+        "parameters": [
+          {
+            "name": "account",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Your SofizPay merchant account address/ID."
+          },
+          {
+            "name": "amount",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "number", "example": 500 },
+            "description": "Amount in DZD."
+          },
+          {
+            "name": "full_name",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "example": "Amine Benali" }
+          },
+          {
+            "name": "phone",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "example": "0550000000" }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "email", "example": "test@example.dz" }
+          },
+          {
+            "name": "return_url",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "uri", "example": "https://onegate-dz.mintlify.site/gateways/sofizpay" }
+          },
+          {
+            "name": "redirect",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "enum": ["no", "yes"], "default": "no" },
+            "description": "Use `no` to receive a JSON response instead of a 302 redirect."
+          },
+          {
+            "name": "keep_return_url",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["True", "False"], "default": "True" }
+          },
+          {
+            "name": "memo",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "maxLength": 28 },
+            "description": "Optional memo (truncated to 28 UTF-8 bytes by `@onegate-dz/sofizpay`)."
+          },
+          {
+            "name": "invoice_id",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "webhook_url",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uri" }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["ar", "fr", "en"] }
+          }
+        ],
+        "responses": {
+          "200": { "description": "JSON containing `checkout_url` and `order_number` / `transaction_id`" },
+          "400": { "description": "Invalid parameters" }
+        }
+      }
+    },
+    "/cib-transaction-check/": {
+      "get": {
+        "operationId": "sofizpayCheckTransaction",
+        "summary": "Check CIB Transaction Status",
+        "description": "Checks the authoritative transaction status. Treat the payment as paid **strictly** when `orderStatus === 2`.",
+        "parameters": [
+          {
+            "name": "order_number",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "The `order_number` returned by `/make-cib-transaction/`."
+          }
+        ],
+        "responses": {
+          "200": { "description": "Transaction check response (`orderStatus`, `errorCode`, `Amount`)" },
+          "404": { "description": "Transaction not found" }
+        }
+      }
+    }
+  }
+}

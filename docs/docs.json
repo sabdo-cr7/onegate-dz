@@ -93,6 +93,34 @@
             }
           },
           {
+            "group": "Slick-Pay V2 (Direct)",
+            "openapi": {
+              "source": "openapi-slickpay.json",
+              "directory": "api-reference/slickpay"
+            }
+          },
+          {
+            "group": "SofizPay (Direct)",
+            "openapi": {
+              "source": "openapi-sofizpay.json",
+              "directory": "api-reference/sofizpay"
+            }
+          },
+          {
+            "group": "SATIM (Direct)",
+            "openapi": {
+              "source": "openapi-satim.json",
+              "directory": "api-reference/satim"
+            }
+          },
+          {
+            "group": "Guiddini Pay (Direct)",
+            "openapi": {
+              "source": "openapi-guiddini.json",
+              "directory": "api-reference/guiddini"
+            }
+          },
+          {
             "group": "Self-Hosted Server",
             "openapi": {
               "source": "openapi.json",

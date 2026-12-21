@@ -28,3 +28,6 @@ const pay = createOneGate({
 - Minimum amount is **50 DZD** (`5000` centimes). Amounts are automatically converted to integer centimes (`Math.round(amount * 100)`) with ISO currency code **`012`**.
 - `jsonParams` includes mandatory `force_terminal_id` and sanitized alphanumeric `udf1` (max 20 chars).
 - Verification marks `paid: true` **only when `errorCode === 0 && orderStatus === 2`**.
+
+## Test Directly in API Reference
+Test `POST /register.do` and `POST /confirmOrder.do` directly against `https://test2.satim.dz/payment/rest` (Sandbox) or `https://cib.satim.dz/payment/rest` (Live) from the **API Reference → SATIM (Direct)** tab. Requests go directly to SATIM — never through any OneGate DZ server.

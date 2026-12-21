@@ -1,0 +1,94 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Guiddini Pay API (Direct Official Endpoint)",
+    "version": "1.0.0",
+    "description": "Direct interactive playground for Guiddini Pay (`https://epay.guiddini.dz/api/payment`). Uses JSON:API responses and `x-app-key` + `x-app-secret` headers. Requests go directly to Guiddini — OneGate DZ never proxies, logs, or stores your credentials."
+  },
+  "servers": [
+    {
+      "url": "https://epay.guiddini.dz/api/payment",
+      "description": "Official Guiddini Pay API"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "xAppKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-app-key",
+        "description": "Your Guiddini `x-app-key` from epay.guiddini.dz dashboard."
+      },
+      "xAppSecret": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-app-secret",
+        "description": "Your Guiddini `x-app-secret` from epay.guiddini.dz dashboard."
+      }
+    }
+  },
+  "security": [
+    {
+      "xAppKey": [],
+      "xAppSecret": []
+    }
+  ],
+  "paths": {
+    "/initiate": {
+      "post": {
+        "operationId": "guiddiniInitiatePayment",
+        "summary": "Initiate Payment",
+        "description": "Initiates a Guiddini Pay transaction directly on `epay.guiddini.dz` and returns JSON:API `data.id` and `data.attributes.form_url`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["amount"],
+                "properties": {
+                  "amount": {
+                    "type": "string",
+                    "example": "1000",
+                    "description": "Amount in DZD as string."
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": ["fr", "ar", "en"],
+                    "default": "fr"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "JSON:API transaction created (`data.id`, `data.attributes.form_url`, `data.attributes.status`)" },
+          "401": { "description": "Missing or invalid x-app-key / x-app-secret" },
+          "422": { "description": "Validation error" }
+        }
+      }
+    },
+    "/check": {
+      "get": {
+        "operationId": "guiddiniCheckPayment",
+        "summary": "Check Payment Status",
+        "description": "Checks the transaction status using `order_number` query parameter.",
+        "parameters": [
+          {
+            "name": "order_number",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "The transaction `id` / `order_number` returned by `POST /initiate`."
+          }
+        ],
+        "responses": {
+          "200": { "description": "JSON:API transaction status (`data.id`, `data.attributes.status`, `data.attributes.amount`)" },
+          "401": { "description": "Unauthorized" },
+          "404": { "description": "Transaction not found" }
+        }
+      }
+    }
+  }
+}
