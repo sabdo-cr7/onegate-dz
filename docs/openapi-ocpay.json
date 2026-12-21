@@ -1,0 +1,153 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OneClickDZ OCPay v3 API (Direct Official Endpoint)",
+    "version": "3.0.0",
+    "description": "Direct interactive playground for OneClickDZ's official OCPay (Navio) v3 API (`https://api.oneclickdz.com/v3/ocpay`). Requests go directly to OneClickDZ — OneGate DZ never proxies, logs, or stores your API key, funds, or customer data. Official docs: https://docs.oneclickdz.com"
+  },
+  "servers": [
+    {
+      "url": "https://api.oneclickdz.com/v3/ocpay",
+      "description": "Official OneClickDZ OCPay v3 API"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "xAccessToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Access-Token",
+        "description": "Your OneClickDZ merchant API key (use your sandbox/test key when testing)."
+      }
+    },
+    "schemas": {
+      "OcpayProductInfo": {
+        "type": "object",
+        "required": ["title", "amount"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "OneGate DZ Test Order",
+            "description": "Non-empty order or product title shown on checkout."
+          },
+          "description": {
+            "type": "string",
+            "example": "Direct OCPay v3 API test",
+            "description": "Optional order description."
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 500,
+            "maximum": 500000,
+            "example": 500,
+            "description": "Integer amount in Algerian Dinars (DZD), between 500 and 500,000."
+          }
+        }
+      },
+      "OcpayCreateLinkRequest": {
+        "type": "object",
+        "required": ["productInfo", "feeMode", "redirectUrl"],
+        "properties": {
+          "productInfo": {
+            "$ref": "#/components/schemas/OcpayProductInfo"
+          },
+          "feeMode": {
+            "type": "string",
+            "default": "NO_FEE",
+            "example": "NO_FEE",
+            "description": "Fee allocation mode supported by your OneClickDZ account (e.g. NO_FEE)."
+          },
+          "redirectUrl": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://onegate-dz.mintlify.site/gateways/ocpay",
+            "description": "URL where the customer is redirected after payment."
+          },
+          "successMessage": {
+            "type": "string",
+            "example": "Thank you for your payment",
+            "description": "Optional message displayed on checkout completion."
+          },
+          "ref": {
+            "type": "string",
+            "example": "ORD-TEST-001",
+            "description": "Optional unique order reference. Reusing an existing ref returns HTTP 403 with error code DUPLICATED_REF."
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "xAccessToken": []
+    }
+  ],
+  "paths": {
+    "/createLink": {
+      "post": {
+        "operationId": "ocpayCreateLink",
+        "summary": "Create Payment Link",
+        "description": "Creates a OneClickDZ OCPay v3 checkout session directly on `api.oneclickdz.com` and returns `paymentUrl` and `paymentRef`. Requires an integer `amount` between 500 and 500,000 DZD.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OcpayCreateLinkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payment link created (`data.paymentUrl`, `data.paymentRef`, `data.status`)"
+          },
+          "201": {
+            "description": "Payment link created"
+          },
+          "400": {
+            "description": "Validation error (e.g. invalid amount or missing field)"
+          },
+          "401": {
+            "description": "Missing or invalid X-Access-Token API key"
+          },
+          "403": {
+            "description": "Forbidden or DUPLICATED_REF (order ref already used)"
+          },
+          "422": {
+            "description": "Validation error (`ERR_VALIDATION`)"
+          }
+        }
+      }
+    },
+    "/checkPayment/{paymentRef}": {
+      "get": {
+        "operationId": "ocpayCheckPayment",
+        "summary": "Check Payment Status",
+        "description": "Checks the authoritative payment status directly from OneClickDZ OCPay v3. Treat the order as paid strictly when `status` is `CONFIRMED` (or `PAID` / `SUCCESS`).",
+        "parameters": [
+          {
+            "name": "paymentRef",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The `paymentRef` returned by `POST /createLink`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payment status returned (`data.status`, `data.amount`, `data.paymentRef`, `data.paidAt`)"
+          },
+          "401": {
+            "description": "Missing or invalid X-Access-Token API key"
+          },
+          "404": {
+            "description": "Payment reference not found"
+          }
+        }
+      }
+    }
+  }
+}

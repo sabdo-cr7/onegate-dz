@@ -27,3 +27,6 @@ const pay = createOneGate({
 ## Strict Validation
 - Enforces **integer** amounts between **500 DZD** and **500,000 DZD** before making any network call.
 - Maps HTTP `403 DUPLICATED_REF` to non-retryable `INVALID_INPUT` (never mistaken for auth failure or failover trigger).
+
+## Test Directly in API Reference
+You can test `POST /createLink` and `GET /checkPayment/{paymentRef}` directly against `https://api.oneclickdz.com/v3/ocpay` from the **API Reference → OneClickDZ OCPay (Direct)** tab using your `X-Access-Token` key. Requests go directly to OneClickDZ — never through any OneGate DZ server.

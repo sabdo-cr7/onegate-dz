@@ -1,8 +1,9 @@
 # OneGate DZ (`@onegate-dz/core`)
 
 > **One unified, type-safe, zero-dependency payment SDK & local sandbox for Algeria.**  
-> Accept **CIB** and **Edahabia** payments across **Chargily, OCPay (OneClickDZ), Slick-Pay, SofizPay, SATIM, and Guiddini** through a single clean API — with automatic failover and a local mock server for testing in any language.
+> Accept **CIB** and **Edahabia** payments across **Chargily, OCPay (OneClickDZ), Slick-Pay, SofizPay, SATIM, and Guiddini** through a single clean API — with explicit opt-in failover and a local mock server for testing in any language.
 
+[![Docs](https://img.shields.io/badge/Docs-onegate--dz.mintlify.site-2563EB.svg)](https://onegate-dz.mintlify.site)
 [![OneGate DZ CI](https://github.com/sabdo-cr7/onegate-dz/actions/workflows/ci.yml/badge.svg)](https://github.com/sabdo-cr7/onegate-dz/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6.svg)](https://www.typescriptlang.org/)

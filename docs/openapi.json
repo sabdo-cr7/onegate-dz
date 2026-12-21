@@ -3,12 +3,22 @@
   "info": {
     "title": "OneGate DZ Self-Hosted API",
     "version": "0.1.0",
-    "description": "Unified, zero-dependency REST API server for Algerian CIB & Edahabia payment gateways (Bring Your Own Keys — OneGate DZ never holds funds or card data)."
+    "description": "Unified, zero-dependency REST API server for Algerian CIB & Edahabia payment gateways (Bring Your Own Keys — OneGate DZ never holds funds or card data). Note: the default `http://127.0.0.1:4600` URL is local-only and cannot be called from Mintlify's cloud playground — switch the server URL to your public HTTPS deployment, or use the `OneClickDZ OCPay (Direct)` group to test directly against OneClickDZ."
   },
   "servers": [
     {
+      "url": "https://{host}",
+      "description": "Your Self-Hosted @onegate-dz/server (Public HTTPS)",
+      "variables": {
+        "host": {
+          "default": "api.example.com",
+          "description": "Hostname of your own deployed @onegate-dz/server instance."
+        }
+      }
+    },
+    {
       "url": "http://127.0.0.1:4600",
-      "description": "Local Self-Hosted @onegate-dz/server"
+      "description": "Local Self-Hosted @onegate-dz/server (use with local curl, not cloud playground)"
     }
   ],
   "components": {
