@@ -86,6 +86,13 @@
             }
           },
           {
+            "group": "Chargily Pay V2 (Direct)",
+            "openapi": {
+              "source": "openapi-chargily.json",
+              "directory": "api-reference/chargily"
+            }
+          },
+          {
             "group": "Self-Hosted Server",
             "openapi": {
               "source": "openapi.json",

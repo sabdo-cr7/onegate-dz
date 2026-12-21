@@ -1,0 +1,159 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Chargily Pay V2 API (Direct Official Endpoint)",
+    "version": "2.0.0",
+    "description": "Direct interactive playground for Chargily Pay V2 (`https://pay.chargily.net/test/api/v2` sandbox / `https://pay.chargily.net/api/v2` live). Requests go directly to Chargily — OneGate DZ never proxies, logs, or stores your secret key, funds, or customer data. Official docs: https://dev.chargily.com"
+  },
+  "servers": [
+    {
+      "url": "https://pay.chargily.net/test/api/v2",
+      "description": "Chargily Pay V2 Sandbox (test_sk_ key)"
+    },
+    {
+      "url": "https://pay.chargily.net/api/v2",
+      "description": "Chargily Pay V2 Live (live_sk_ key)"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Your Chargily Pay V2 Secret Key (`test_sk_...` for Sandbox, `live_sk_...` for Live)."
+      }
+    },
+    "schemas": {
+      "ChargilyCreateCheckoutRequest": {
+        "type": "object",
+        "required": ["amount", "currency", "success_url"],
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 50,
+            "example": 1000,
+            "description": "Checkout amount in integer Algerian Dinars (DZD)."
+          },
+          "currency": {
+            "type": "string",
+            "enum": ["dzd"],
+            "default": "dzd",
+            "example": "dzd",
+            "description": "Lowercase currency code (`\"dzd\"`) as required by Chargily Pay V2."
+          },
+          "success_url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://onegate-dz.mintlify.site/gateways/chargily",
+            "description": "URL where the customer is redirected after a successful payment."
+          },
+          "failure_url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://onegate-dz.mintlify.site/gateways/chargily",
+            "description": "Optional URL where the customer is redirected after a failed or canceled payment."
+          },
+          "payment_method": {
+            "type": "string",
+            "enum": ["edahabia", "cib"],
+            "description": "Optional payment method filter (`edahabia` or `cib`)."
+          },
+          "locale": {
+            "type": "string",
+            "enum": ["ar", "fr", "en"],
+            "default": "fr",
+            "description": "Checkout page language."
+          },
+          "description": {
+            "type": "string",
+            "example": "OneGate DZ Chargily Test Order",
+            "description": "Optional description shown on the checkout page."
+          },
+          "webhook_endpoint": {
+            "type": "string",
+            "format": "uri",
+            "description": "Optional HTTPS URL to receive signed HMAC-SHA256 webhook events (`signature` header)."
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "orderId": "ORD-TEST-001"
+            },
+            "description": "Optional custom key-value metadata (e.g. `orderId`)."
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/checkouts": {
+      "post": {
+        "operationId": "chargilyCreateCheckout",
+        "summary": "Create Checkout",
+        "description": "Creates a Chargily Pay V2 checkout session directly on `pay.chargily.net` and returns `id` and `checkout_url`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargilyCreateCheckoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Checkout session created (`id`, `status`, `amount`, `currency`, `checkout_url`)"
+          },
+          "201": {
+            "description": "Checkout session created"
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Missing or invalid Bearer secret key"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/checkouts/{id}": {
+      "get": {
+        "operationId": "chargilyRetrieveCheckout",
+        "summary": "Retrieve Checkout",
+        "description": "Retrieves the authoritative checkout status directly from Chargily Pay V2. Treat the order as paid strictly when `status` is `\"paid\"`.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The checkout `id` returned by `POST /checkouts`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Checkout object (`id`, `status`, `amount`, `currency`, `payment_method`, `metadata`)"
+          },
+          "401": {
+            "description": "Missing or invalid Bearer secret key"
+          },
+          "404": {
+            "description": "Checkout not found"
+          }
+        }
+      }
+    }
+  }
+}

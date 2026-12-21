@@ -27,3 +27,6 @@ const pay = createOneGate({
 - Currency is sent lowercase (`"dzd"`) as required by Chargily Pay V2.
 - `orderId` is persisted inside `metadata.orderId` so `verifyPayment()` and `verifyWebhook()` both return it.
 - Supported webhook events: `checkout.paid`, `checkout.failed`, `checkout.canceled`, `checkout.expired`.
+
+## Test Directly in API Reference
+You can test `POST /checkouts` and `GET /checkouts/{id}` directly against `https://pay.chargily.net/test/api/v2` (Sandbox) or `https://pay.chargily.net/api/v2` (Live) from the **API Reference → Chargily Pay V2 (Direct)** tab using your Bearer secret key (`test_sk_...` or `live_sk_...`). Requests go directly to Chargily — never through any OneGate DZ server.
