@@ -1,0 +1,28 @@
+---
+title: SofizPay
+description: SofizPay CIB and Edahabia integration via @onegate-dz/sofizpay.
+---
+
+Official documentation: [sofizpay.com](https://sofizpay.com)
+
+- **Create:** `GET https://www.sofizpay.com/make-cib-transaction/` (`redirect=no`, `keep_return_url=True`, UTF-8-safe 28-byte `memo` truncation).
+- **Verify:** `GET https://www.sofizpay.com/cib-transaction-check/?order_number=...`
+- **Webhook:** Supports both **`RSA-SHA256`** (`webhookPublicKey`) and **`HMAC-SHA256`** (`webhookSecret`).
+
+<Warning>
+  **Critical SofizPay Rules:**
+  - A transaction is considered paid **only when `orderStatus === 2`**.
+  - Status checks return `Amount` in **Dinars**, while webhooks return `amount` in **centimes** — `@onegate-dz/sofizpay` automatically converts webhook amounts (`/ 100`) to DZD.
+</Warning>
+
+```ts
+import { createOneGate } from "@onegate-dz/core";
+import { sofizpayAdapter } from "@onegate-dz/sofizpay";
+
+const pay = createOneGate({
+  adapter: sofizpayAdapter({
+    account: process.env.SOFIZPAY_ACCOUNT!,
+    webhookPublicKey: process.env.SOFIZPAY_WEBHOOK_PUBLIC_KEY,
+  }),
+});
+```

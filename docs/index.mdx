@@ -1,0 +1,42 @@
+---
+title: Introduction
+description: Unified, zero-dependency payment SDK, local CIB/Edahabia sandbox, and self-hosted REST API for Algeria.
+---
+
+<Note>
+  **Independent Community Toolkit:** OneGate DZ never holds funds or stores cardholder data. It is not officially affiliated with Chargily, OneClickDZ, Slick-Pay, SofizPay, SATIM, Algérie Poste, GIE Monétique, or Guiddini.
+</Note>
+
+**OneGate DZ** unifies Algeria's major CIB & Edahabia payment gateways behind **one clean, strict, zero-dependency interface**:
+
+- `createPayment(input)` — creates a checkout session and returns `checkoutUrl`.
+- `verifyPayment(paymentId)` — verifies payment status strictly from the server.
+- `verifyWebhook(rawBody, signature)` — cryptographically validates incoming webhooks.
+
+## Why Developers Choose OneGate DZ
+
+<CardGroup cols={2}>
+  <Card title="Zero Hidden Behavior" icon="shield-check" href="/security/transparency">
+    Zero runtime dependencies, no telemetry, no silent failover (`enableFallback: false` by default), and CI-enforced outbound URL allowlists.
+  </Card>
+  <Card title="Local CIB & Edahabia Sandbox" icon="flask" href="/sandbox-cli">
+    Full simulated gateway on `127.0.0.1:4500` with 3DS OTP (`123456`), 10-minute expiry timer, receipts, and signed HMAC webhooks.
+  </Card>
+  <Card title="Self-Hosted REST API" icon="server" href="/self-hosted-api">
+    Run `@onegate-dz/server` in Docker with your own gateway keys so Go, Rust, Java, Flutter, PHP, or Python can use one unified API.
+  </Card>
+  <Card title="Read & Copy Friendly" icon="code" href="/security/audit-checklist">
+    Every adapter is a single small file (~180–260 lines). Audit it in 2 minutes and copy it directly into your project if preferred.
+  </Card>
+</CardGroup>
+
+## Supported Gateways
+
+| Provider | Package | Auth Style | Strict Verification |
+| :--- | :--- | :--- | :--- |
+| **Chargily Pay V2** | `@onegate-dz/chargily` | `Bearer` | `checkout.paid` + `HMAC-SHA256` |
+| **OCPay / Navio v3** | `@onegate-dz/ocpay` | `X-Access-Token` | Integer `500..500,000` DZD + `CONFIRMED` |
+| **Slick-Pay V2** | `@onegate-dz/slickpay` | `Bearer` | `completed === 1` + `webhook_signature` |
+| **SofizPay** | `@onegate-dz/sofizpay` | Account param | `orderStatus === 2` + `RSA-SHA256` |
+| **SATIM (Direct CIB Web)** | `@onegate-dz/satim` | Form credentials | `errorCode === 0 && orderStatus === 2` |
+| **Guiddini Pay** | `@onegate-dz/guiddini` | `x-app-key` / `secret` | JSON:API status check |

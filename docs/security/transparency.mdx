@@ -1,0 +1,15 @@
+---
+title: Transparency & Security
+description: Why you do not have to blindly trust OneGate DZ to verify every line of code.
+---
+
+We believe payment tooling should earn trust through **radical transparency**, not promises.
+
+## Guarantees
+
+1. **Zero Runtime Dependencies** across every TypeScript/JavaScript package (`packages/*`).
+2. **Zero Telemetry / Phone-Home** — no analytics, crash reporting, or third-party servers.
+3. **CI-Enforced Outbound URL Allowlist** — every push runs `node scripts/audit-urls.mjs` and fails immediately if any unapproved domain or dangerous API (`eval`, `new Function`, `child_process`, `fs`) appears.
+4. **Opt-In Failover Only** — `enableFallback` defaults to `false`.
+5. **Constant-Time Crypto** — webhook signatures verified with `timingSafeEqual`, `hash_equals`, and `hmac.compare_digest`.
+6. **npm Provenance Ready** — `.github/workflows/release.yml` publishes with `npm publish --provenance` so releases are cryptographically tied to public commits.

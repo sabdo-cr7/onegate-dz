@@ -1,0 +1,53 @@
+---
+title: Self-Hosted REST API
+description: Deploy @onegate-dz/server on your own infrastructure with Bring Your Own Keys (BYOK).
+---
+
+`@onegate-dz/server` lets teams run a single private REST API backed by **their own merchant credentials**. No funds or card data ever pass through OneGate DZ maintainers.
+
+## Quickstart with Docker
+
+```bash
+cp .env.example .env
+# Edit .env and set ONEGATE_API_KEY + your gateway credentials
+docker build -t onegate-dz-server .
+docker run --env-file .env -p 4600:4600 onegate-dz-server
+```
+
+## Authentication
+
+All `/v1/*` routes (except `/v1/webhooks/:provider`) require your master key verified in constant time:
+
+```http
+Authorization: Bearer <ONEGATE_API_KEY>
+```
+or
+```http
+X-Api-Key: <ONEGATE_API_KEY>
+```
+
+## API Endpoints
+
+### `POST /v1/payments`
+
+```bash
+curl -X POST http://127.0.0.1:4600/v1/payments \
+  -H "Authorization: Bearer <ONEGATE_API_KEY>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "provider": "chargily",
+    "amount": 2500,
+    "orderId": "ORD-1001",
+    "description": "Pro Subscription",
+    "successUrl": "https://shop.dz/success",
+    "failureUrl": "https://shop.dz/fail"
+  }'
+```
+
+### `GET /v1/payments/:id?provider=chargily`
+
+Returns the normalized `PaymentVerification` (`paid: true | false`, `status`, `amount`, `currency`).
+
+### `POST /v1/webhooks/:provider`
+
+Validates the gateway's cryptographic signature using the raw request body, normalizes the event, and optionally forwards it to `ONEGATE_FORWARD_WEBHOOK_URL` signed with `X-OneGate-Signature` (`HMAC-SHA256` using `ONEGATE_API_KEY`).

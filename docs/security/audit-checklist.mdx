@@ -1,0 +1,33 @@
+---
+title: 2-Minute Self-Audit Checklist
+description: Verify the entire repository locally before using or copying any adapter.
+---
+
+## 1. Run the Automated Security Audit
+
+```bash
+node scripts/audit-urls.mjs
+```
+
+Expected output:
+
+```text
+OneGate DZ Security Audit PASSED: 28 source files verified against official gateway allowlist.
+```
+
+## 2. Allowed Outbound Hosts
+
+| Package | Only Allowed Host(s) |
+| :--- | :--- |
+| `@onegate-dz/core` | *(none)* |
+| `@onegate-dz/chargily` | `pay.chargily.net` |
+| `@onegate-dz/ocpay` | `api.oneclickdz.com` |
+| `@onegate-dz/slickpay` | `devapi.slick-pay.com`, `prodapi.slick-pay.com` |
+| `@onegate-dz/sofizpay` | `www.sofizpay.com` |
+| `@onegate-dz/satim` | `test2.satim.dz`, `cib.satim.dz` |
+| `@onegate-dz/guiddini` | `epay.guiddini.dz` |
+| `@onegate-dz/cli` | `127.0.0.1`, `localhost` |
+
+## 3. Read & Copy Option
+
+If your organization prohibits installing third-party community packages, simply open the single adapter file (`packages/<provider>/src/index.ts`), review all ~180–260 lines, and copy it directly into your repository.

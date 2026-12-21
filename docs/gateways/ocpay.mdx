@@ -1,0 +1,29 @@
+---
+title: OCPay / Navio (OneClickDZ)
+description: OneClickDZ OCPay v3 integration via @onegate-dz/ocpay.
+---
+
+Official documentation: [docs.oneclickdz.com](https://docs.oneclickdz.com)  
+Official Node.js SDK: `@oneclickdz/ocpay-sdk`
+
+- **Base URL:** `https://api.oneclickdz.com/v3/ocpay`
+- **Auth:** `X-Access-Token: <apiKey>`
+- **Create:** `POST /createLink` using official `productInfo`, `feeMode`, `redirectUrl`, and optional `successMessage`.
+- **Verify:** `GET /checkPayment/{paymentRef}` (`paid: true` strictly on `CONFIRMED` / `PAID` / `SUCCESS`).
+
+```ts
+import { createOneGate } from "@onegate-dz/core";
+import { ocpayAdapter } from "@onegate-dz/ocpay";
+
+const pay = createOneGate({
+  adapter: ocpayAdapter({
+    apiKey: process.env.OCPAY_API_KEY!,
+    feeMode: "NO_FEE",
+    timeoutMs: 15_000,
+  }),
+});
+```
+
+## Strict Validation
+- Enforces **integer** amounts between **500 DZD** and **500,000 DZD** before making any network call.
+- Maps HTTP `403 DUPLICATED_REF` to non-retryable `INVALID_INPUT` (never mistaken for auth failure or failover trigger).

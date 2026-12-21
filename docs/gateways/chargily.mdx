@@ -1,0 +1,29 @@
+---
+title: Chargily Pay V2
+description: CIB and Edahabia integration via @onegate-dz/chargily.
+---
+
+Official documentation: [dev.chargily.com](https://dev.chargily.com)
+
+- **Sandbox:** `https://pay.chargily.net/test/api/v2`
+- **Live:** `https://pay.chargily.net/api/v2`
+- **Auth:** `Authorization: Bearer <secretKey>`
+- **Webhook:** `HMAC-SHA256` verified via the `signature` header in constant time (`timingSafeEqual`).
+
+```ts
+import { createOneGate } from "@onegate-dz/core";
+import { chargilyAdapter } from "@onegate-dz/chargily";
+
+const pay = createOneGate({
+  adapter: chargilyAdapter({
+    apiKey: process.env.CHARGILY_API_KEY!,
+    mode: "sandbox", // or "live"
+    timeoutMs: 15_000,
+  }),
+});
+```
+
+## Notes
+- Currency is sent lowercase (`"dzd"`) as required by Chargily Pay V2.
+- `orderId` is persisted inside `metadata.orderId` so `verifyPayment()` and `verifyWebhook()` both return it.
+- Supported webhook events: `checkout.paid`, `checkout.failed`, `checkout.canceled`, `checkout.expired`.

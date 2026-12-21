@@ -1,0 +1,26 @@
+---
+title: Slick-Pay V2
+description: Slick-Pay API v2 integration via @onegate-dz/slickpay.
+---
+
+Official documentation: [developers.slick-pay.com](https://developers.slick-pay.com)
+
+- **Sandbox:** `https://devapi.slick-pay.com/api/v2`
+- **Live:** `https://prodapi.slick-pay.com/api/v2`
+- **Auth:** `Authorization: Bearer <publicKey>`
+- **Create:** `POST /users/invoices` (requires either `defaultContact` UUID or `input.customer` details).
+- **Verify:** `GET /users/invoices/{id}` (`paid: true` when `completed === 1` or `status === "completed"`).
+
+```ts
+import { createOneGate } from "@onegate-dz/core";
+import { slickpayAdapter } from "@onegate-dz/slickpay";
+
+const pay = createOneGate({
+  adapter: slickpayAdapter({
+    publicKey: process.env.SLICKPAY_PUBLIC_KEY!,
+    mode: "sandbox",
+    defaultContact: process.env.SLICKPAY_CONTACT_ID,
+    webhookSecret: process.env.SLICKPAY_WEBHOOK_SECRET,
+  }),
+});
+```

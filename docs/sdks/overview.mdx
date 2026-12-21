@@ -1,0 +1,16 @@
+---
+title: Multi-Language SDKs
+description: Use OneGate DZ across TypeScript, JavaScript, Python, PHP, and Dart.
+---
+
+| Language / Runtime | Location | Status |
+| :--- | :--- | :--- |
+| **TypeScript / JavaScript (ESM + CJS)** | `packages/*` | All 6 gateways + CLI + Server |
+| **Python 3.10+ (Zero-dependency)** | `sdks/python` | Core + Chargily, OCPay, SATIM |
+| **PHP 8.1+ / Laravel (PSR-4)** | `sdks/php` | Core + Chargily |
+| **Dart 3 / Flutter Backend** | `sdks/dart` | Core + Chargily |
+| **Go / Rust / Java / C# / Any HTTP** | `@onegate-dz/server` | All 6 gateways via REST API |
+
+<Warning>
+  **Flutter / Mobile Security:** Never embed secret payment gateway API keys inside client-side Flutter, Android, iOS, or browser apps. Always run gateway adapters on your backend server.
+</Warning>

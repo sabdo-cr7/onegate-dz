@@ -1,0 +1,131 @@
+---
+title: Quickstart
+description: Run your first payment flow in under 5 minutes using the local sandbox or a real gateway.
+---
+
+## 1. Clone and Build
+
+```bash
+git clone https://github.com/sabdo-cr7/onegate-dz.git
+cd onegate-dz
+npm install
+npm run build
+npm test
+```
+
+## 2. Create a Payment Session
+
+<CodeGroup>
+
+```ts TypeScript
+import { createOneGate } from "@onegate-dz/core";
+import { chargilyAdapter } from "@onegate-dz/chargily";
+import { ocpayAdapter } from "@onegate-dz/ocpay";
+
+const pay = createOneGate({
+  adapters: [
+    chargilyAdapter({
+      apiKey: process.env.CHARGILY_API_KEY!,
+      mode: "sandbox",
+      timeoutMs: 10_000,
+    }),
+    ocpayAdapter({
+      apiKey: process.env.OCPAY_API_KEY!,
+      timeoutMs: 10_000,
+    }),
+  ],
+  // Strictly opt-in: never silently switches gateways
+  enableFallback: false,
+});
+
+const session = await pay.createPayment({
+  amount: 2500,
+  orderId: "ORD-1001",
+  description: "Premium Plan",
+  successUrl: "https://myapp.dz/payment/success",
+  failureUrl: "https://myapp.dz/payment/failed",
+  webhookUrl: "https://myapp.dz/api/webhooks/onegate",
+});
+
+console.log("Redirect customer to:", session.checkoutUrl);
+```
+
+```js JavaScript (ESM)
+import { createOneGate } from "@onegate-dz/core";
+import { mockAdapter } from "@onegate-dz/cli";
+
+const pay = createOneGate({
+  adapter: mockAdapter({
+    baseUrl: "http://127.0.0.1:4500",
+    webhookSecret: "dev_secret",
+  }),
+});
+
+const session = await pay.createPayment({
+  amount: 2500,
+  orderId: "ORD-1001",
+  successUrl: "http://127.0.0.1:3000/success",
+});
+```
+
+```python Python
+from onegate_dz import ChargilyAdapter, CreatePaymentInput, OneGateClient
+
+client = OneGateClient(
+    [ChargilyAdapter("test_sk_...", mode="sandbox")],
+    enable_fallback=False,
+)
+
+session = client.create_payment(
+    CreatePaymentInput(amount=2500, success_url="https://myapp.dz/success")
+)
+print(session.checkout_url)
+```
+
+```php PHP
+use OneGateDz\Adapters\ChargilyAdapter;
+use OneGateDz\OneGateClient;
+
+$client = new OneGateClient(
+    [new ChargilyAdapter('test_sk_...', 'sandbox')],
+    enableFallback: false
+);
+
+$session = $client->createPayment([
+    'amount' => 2500,
+    'successUrl' => 'https://myapp.dz/success',
+]);
+```
+
+```dart Dart
+final client = OneGateClient(
+  [ChargilyAdapter(apiKey: 'test_sk_...', mode: 'sandbox')],
+  enableFallback: false,
+);
+
+final session = await client.createPayment(
+  const CreatePaymentInput(amount: 2500, successUrl: 'https://myapp.dz/success'),
+);
+```
+
+</CodeGroup>
+
+## 3. Always Verify Server-Side
+
+<Warning>
+  Never fulfill an order solely because the customer visited `successUrl`. Always confirm using `verifyPayment()` or a cryptographically verified `verifyWebhook()`.
+</Warning>
+
+```ts
+// Option A: Verify incoming webhook
+const event = await pay.verifyWebhook(rawBody, signatureHeader, "chargily");
+if (event.type === "payment.paid") {
+  // Check idempotency in DB, then fulfill order
+}
+
+// Option B: Direct server-side check
+const check = await pay.verifyPayment(session.id, session.provider);
+if (check.paid) {
+  // Officially confirmed by the gateway
+}
+```

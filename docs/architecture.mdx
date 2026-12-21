@@ -1,0 +1,38 @@
+---
+title: Architecture
+description: How OneGate DZ separates validation, adapters, opt-in failover, and transport security.
+---
+
+```text
+Your Application (Next.js / Express / Laravel / Django / Flutter / Go)
+        │
+        ▼  Unified Contract (createPayment / verifyPayment / verifyWebhook)
+  @onegate-dz/core   (input validation • fetchWithTimeout • timingSafeEqual • opt-in failover)
+        │
+        ├── @onegate-dz/chargily   → https://pay.chargily.net
+        ├── @onegate-dz/ocpay      → https://api.oneclickdz.com
+        ├── @onegate-dz/slickpay   → https://devapi|prodapi.slick-pay.com
+        ├── @onegate-dz/sofizpay   → https://www.sofizpay.com
+        ├── @onegate-dz/satim      → https://test2|cib.satim.dz
+        ├── @onegate-dz/guiddini   → https://epay.guiddini.dz
+        └── @onegate-dz/cli        → http://127.0.0.1:4500 (local dev only)
+```
+
+## Design Principles
+
+1. **Opt-In Failover Only (`enableFallback: false`)**  
+   Silent switching between gateways can cause duplicate orders, wrong settlement accounts, or unexpected fees. Failover only runs when explicitly enabled by the developer, and never on non-retryable errors (`INVALID_INPUT`, `AUTH_ERROR`, `PAYMENT_NOT_FOUND`).
+
+2. **Fail-Fast Network Timeouts (`timeoutMs`)**  
+   Every adapter wraps `fetch` with `fetchWithTimeout()` (`AbortController`, default `15,000ms`), preventing hung connections from stalling your checkout API.
+
+3. **Zero Runtime Dependencies**  
+   Built strictly on native `fetch`, `node:http`, and `node:crypto` (Node 18+).
+
+4. **Standardized Error Model (`OneGateError`)**  
+   - `INVALID_INPUT` (`retryable: false`)
+   - `AUTH_ERROR` (`retryable: false`)
+   - `PAYMENT_NOT_FOUND` (`retryable: false`)
+   - `WEBHOOK_SIGNATURE_INVALID` (`retryable: false`)
+   - `PROVIDER_UNAVAILABLE` (`retryable: true`)
+   - `ALL_PROVIDERS_FAILED` (`retryable: true`)

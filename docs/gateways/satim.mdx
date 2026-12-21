@@ -1,0 +1,30 @@
+---
+title: SATIM (Direct CIB Web)
+description: Direct SATIM Algeria e-payment integration via @onegate-dz/satim.
+---
+
+Official portal: [satim.dz](https://satim.dz)
+
+- **Sandbox:** `https://test2.satim.dz/payment/rest`
+- **Live:** `https://cib.satim.dz/payment/rest`
+- **Register:** `POST /register.do` (`application/x-www-form-urlencoded`)
+- **Confirm:** `POST /confirmOrder.do` (or `getOrderStatusExtended.do`)
+
+```ts
+import { createOneGate } from "@onegate-dz/core";
+import { satimAdapter } from "@onegate-dz/satim";
+
+const pay = createOneGate({
+  adapter: satimAdapter({
+    userName: process.env.SATIM_USERNAME!,
+    password: process.env.SATIM_PASSWORD!,
+    terminalId: process.env.SATIM_TERMINAL_ID!,
+    mode: "sandbox",
+  }),
+});
+```
+
+## Strict SATIM Rules
+- Minimum amount is **50 DZD** (`5000` centimes). Amounts are automatically converted to integer centimes (`Math.round(amount * 100)`) with ISO currency code **`012`**.
+- `jsonParams` includes mandatory `force_terminal_id` and sanitized alphanumeric `udf1` (max 20 chars).
+- Verification marks `paid: true` **only when `errorCode === 0 && orderStatus === 2`**.

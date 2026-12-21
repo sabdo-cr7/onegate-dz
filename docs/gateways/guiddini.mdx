@@ -1,0 +1,23 @@
+---
+title: Guiddini Pay
+description: Guiddini Pay (epay.guiddini.dz) integration via @onegate-dz/guiddini.
+---
+
+Official portal: [epay.guiddini.dz](https://epay.guiddini.dz)
+
+- **Base URL:** `https://epay.guiddini.dz/api/payment`
+- **Auth Headers:** `x-app-key` and `x-app-secret`
+- **Initiate:** `POST /initiate` (JSON:API response with `data.id` and `data.attributes.form_url`)
+- **Verify:** `GET /check?order_number=...`
+
+```ts
+import { createOneGate } from "@onegate-dz/core";
+import { guiddiniAdapter } from "@onegate-dz/guiddini";
+
+const pay = createOneGate({
+  adapter: guiddiniAdapter({
+    appKey: process.env.GUIDDINI_APP_KEY!,
+    appSecret: process.env.GUIDDINI_APP_SECRET!,
+  }),
+});
+```

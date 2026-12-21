@@ -1,0 +1,93 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "OneGate DZ",
+  "colors": {
+    "primary": "#2563EB",
+    "light": "#60A5FA",
+    "dark": "#1D4ED8"
+  },
+  "favicon": "/favicon.svg",
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg",
+    "href": "/"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/sabdo-cr7/onegate-dz"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "View Source",
+      "href": "https://github.com/sabdo-cr7/onegate-dz"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/sabdo-cr7/onegate-dz"
+    }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "index",
+              "quickstart",
+              "architecture"
+            ]
+          },
+          {
+            "group": "Sandbox & Server",
+            "pages": [
+              "sandbox-cli",
+              "self-hosted-api"
+            ]
+          },
+          {
+            "group": "Multi-Language SDKs",
+            "pages": [
+              "sdks/overview"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Gateways",
+        "groups": [
+          {
+            "group": "Algerian Providers",
+            "pages": [
+              "gateways/chargily",
+              "gateways/ocpay",
+              "gateways/slickpay",
+              "gateways/sofizpay",
+              "gateways/satim",
+              "gateways/guiddini"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Security & Trust",
+        "groups": [
+          {
+            "group": "Verification & Policy",
+            "pages": [
+              "security/transparency",
+              "security/audit-checklist",
+              "security/official-attribution"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

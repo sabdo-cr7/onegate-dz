@@ -1,0 +1,33 @@
+---
+title: Local Mock Sandbox CLI
+description: Test CIB & Edahabia checkouts, 3DS OTP, 10-minute session expiry, receipts, and signed webhooks locally.
+---
+
+`@onegate-dz/cli` runs entirely on your local machine (`127.0.0.1`) with **zero merchant credentials** and works with **any programming language**.
+
+## Start the Sandbox Server
+
+```bash
+node packages/cli/dist/bin.js mock --port 4500 --secret dev_secret
+```
+
+Open **`http://127.0.0.1:4500/`** to access the **Sandbox Merchant Console**:
+- Live payment stats (`Paid Volume`, `Confirmed`, `Pending`, `Failed / Canceled`)
+- Create custom test sessions (`AR`, `FR`, `EN` with automatic `RTL`)
+- Interactive **CIB** / **Edahabia** checkout page (clearly labeled `SIMULATION MODE`)
+- **3D-Secure OTP** step (`123456` approves, `000000` declines)
+- **10-minute session expiry** countdown timer (returns `HTTP 410` and dispatches `payment.expired`)
+- **Receipt page** (`/pay/:id/receipt`) and **Webhook Delivery Log**
+
+## Endpoints
+
+| Method | Path | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/` | Sandbox Merchant Console |
+| `GET` | `/health` | Server health & session count |
+| `POST` | `/api/payments` | Create a simulated checkout session |
+| `GET` | `/api/payments/:id` | Check current status (auto-expires after 10 min) |
+| `GET` | `/pay/:id` | Simulated CIB / Edahabia checkout UI |
+| `GET/POST` | `/pay/:id/otp` | Simulated 3DS OTP verification |
+| `POST` | `/pay/:id/action` | Programmatic/quick pay, fail, or cancel action |
+| `GET` | `/pay/:id/receipt` | Payment receipt view |
